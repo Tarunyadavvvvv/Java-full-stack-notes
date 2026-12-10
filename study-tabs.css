@@ -1,0 +1,30 @@
+.study-tabs {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: .45rem;
+  padding: .85rem 1rem 0;
+}
+
+.study-tabs a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: .35rem 1rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink-soft);
+  font-size: .86rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.study-tabs a:hover,
+.study-tabs a[aria-current="page"] {
+  border-color: var(--accent);
+  background: var(--tint);
+  color: var(--accent-ink);
+}
