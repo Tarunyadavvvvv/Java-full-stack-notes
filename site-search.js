@@ -30,6 +30,7 @@ function score(entry, q){
   var chapter = (entry.chapter || "").toLowerCase();
   var moduleTitle = entry.moduleTitle.toLowerCase();
   if (chapter.indexOf(q) !== -1 || moduleTitle.indexOf(q) !== -1) return 15;
+  if (entry.searchText && entry.searchText.toLowerCase().includes(q)) return 8;
   return 0;
 }
 
