@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Generating an answer — Java developer notes</title>
+<link rel="stylesheet" href="ai-notes.css">
+</head>
+<body>
+<noscript><style>.reveal{opacity:1 !important;transform:none !important;}</style></noscript>
+
+<header class="topnav">
+  <div class="topnav__inner">
+    <a class="wordmark" href="ai-roadmap.html#generation"><span class="wordmark__mark">AI</span>Generation</a>
+    <div class="site-search" id="siteSearch">
+      <div class="site-search__box">
+        <svg class="site-search__icon" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="m21 21-4.3-4.3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <input type="text" class="site-search__input" id="siteSearchInput" placeholder="Search any topic or question…" autocomplete="off" aria-label="Search notes" aria-expanded="false" aria-controls="siteSearchResults">
+        <span class="site-search__kbd">/</span>
+      </div>
+      <div class="site-search__results" id="siteSearchResults"></div>
+    </div>
+    <nav class="navlinks">
+      <a class="navlink" href="ai-roadmap.html#generation">← AI path</a>
+      <div class="contents" id="contents">
+        <button class="contents-btn" id="contentsBtn" aria-expanded="false" aria-controls="contentsPanel">
+          Contents
+          <svg viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="contents-panel" id="contentsPanel">
+<div class="contents-col">
+  <a class="contents-link" href="#steps"><span class="code">01</span>Prefill and decoding</a>
+  <a class="contents-link" href="#sample"><span class="code">02</span>Temperature, top-k and top-p</a>
+  <a class="contents-link" href="#cache"><span class="code">03</span>First token time and the KV cache</a>
+  <a class="contents-link" href="#lab"><span class="code">04</span>Fit the evidence</a>
+  <a class="contents-link" href="#practice"><span class="code">05</span>Interview practice</a>
+</div>
+        </div>
+      </div>
+    </nav>
+  </div>
+</header>
+<section class="site-hero reveal">
+  <span class="eyebrow-chip"><span class="n">★</span> Inside a language model · Stop 10</span>
+  <h1>Generating <em>an answer.</em></h1>
+  <p class="lede">The prompt ends with “Your request is”. The model might continue with “pending”, “approved” or “closed”. Learn how one becomes the next token and why that choice can be wrong.</p>
+  <div class="site-stats"><div class="stat"><div class="n">5</div><div class="l">Chapters</div></div>
+<div class="stat"><div class="n">4</div><div class="l">Practice questions</div></div>
+<div class="stat"><div class="n">10 / 30</div><div class="l">AI path</div></div></div>
+</section>
+<main class="shell">
+<section id="steps">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">01</span> Inside a language model</span>
+    <h2>Prefill and decoding</h2>
+    <p class="lede">A language model calculates a score for every possible next token. The raw scores are called logits. Softmax turns the scores into shares that add up to one.</p>
+  </div>
+<div class="panel diagram-panel reveal">
+  <div class="soft-flow">
+    <div class="soft-node"><b>Prefill</b><span>Read the prompt</span></div>
+    <svg class="soft-arrow" viewBox="0 0 44 24"><path d="M2 12h34m0 0-8-7m8 7-8 7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="soft-node is-accent"><b>Decode</b><span>Pick one token</span></div>
+    <svg class="soft-arrow" viewBox="0 0 44 24"><path d="M2 12h34m0 0-8-7m8 7-8 7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="soft-node"><b>Repeat</b><span>Use it as context</span></div>
+  </div>
+  <p class="diagram-cap">In a typical chat model, generation stops at a stop signal or a configured limit.</p>
+</div>
+<p>Greedy decoding takes the highest score at each step. Sampling draws a token using the shares as probabilities. A 60% share means the model favours this continuation. It says nothing about whether an actual refund was approved. That fact belongs in your order system.</p>
+</section>
+
+<section id="sample">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">02</span> Inside a language model</span>
+    <h2>Temperature, top-k and top-p</h2>
+    <p class="lede">Assume sampling is enabled. Consider one control at a time with this invented distribution.</p>
+  </div>
+<div class="tbl-wrap reveal"><table>
+<thead><tr><th>Token</th><th>Share</th><th>Running total</th></tr></thead>
+<tbody>
+<tr><td>pending</td><td>60%</td><td>60%</td></tr>
+<tr><td>approved</td><td>25%</td><td>85%</td></tr>
+<tr><td>closed</td><td>10%</td><td>95%</td></tr>
+<tr><td>delayed</td><td>5%</td><td>100%</td></tr>
+</tbody></table></div>
+<p><strong>Top-k</strong> keeps a fixed number of choices. With k = 2 only pending and approved remain. Divide each share by their total of 85%. The new chances are about 71% and 29%.</p>
+<p><strong>Top-p</strong> keeps the smallest high-probability group that reaches a target. At p = 0.90 we need the first three tokens. If pending alone had 92%, only one would be needed.</p>
+<p><strong>Temperature</strong> changes how strongly the model favours larger scores. Divide logits by a positive temperature before softmax. Below 1 the strongest options gain share. Above 1 the shares become more even. Some APIs use zero as a special setting for greedy output. Check what your chosen model supports.</p>
+<div class="callout callout--tip reveal"><div class="callout__icon" aria-hidden="true">✦</div><div class="callout__body"><b class="h">One change per experiment</b><p>Keep the model, prompt and examples fixed. For extracting order IDs measure exact matches and missing IDs. For brainstorming compare diversity and usefulness. Lower randomness cannot supply a missing order record.</p></div></div>
+</section>
+
+<section id="cache">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">03</span> Inside a language model</span>
+    <h2>First token time and the KV cache</h2>
+    <p class="lede">For an 8,000-token example window, reserve 1,000 tokens for a reply. If instructions and history take 5,500, only 1,500 remain for evidence and formatting.</p>
+  </div>
+<p>During generation, a key-value cache keeps earlier attention keys and values so each new step can reuse them. It consumes memory. A long history or many simultaneous chats can fill that memory even when the model weights fit.</p>
+<div class="code-window reveal">
+  <div class="code-window__bar"><span class="d"></span><span class="d"></span><span class="d"></span><span class="fname">Illustrative trace</span></div>
+  <pre><code>Queued                     200 ms
+Prompt to first token      600 ms
+50 more tokens at 25/s   2,000 ms
+Total                    2,800 ms</code></pre>
+</div>
+<p>The first token arrives in 800 milliseconds. Streaming can show it sooner than waiting for the whole reply. When a complete response must be checked first, keep it private until validation passes. Shortening the output mainly reduces the last two seconds.</p>
+</section>
+
+<section id="lab">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">04</span> Inside a language model</span>
+    <h2>Fit the evidence</h2>
+    <p class="lede">Three passages each take 600 tokens. Can all three fit into the 1,500 remaining tokens? How would you choose?</p>
+  </div>
+<details class="accordion"><summary><span class="accordion__chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>Check your answer</summary><div class="accordion__body"><p>They require 1,800 tokens before separators. Rank them, keep the two best if sufficient and allow space for source names. If the third contains a crucial exception, retrieve smaller related passages or ask for clarification.</p></div></details>
+</section>
+
+<section id="practice">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">05</span> Interview room</span>
+    <h2>Interview practice</h2>
+    <p class="lede">Answer out loud first. Explain your choice, one way it can fail and how you would check it.</p>
+  </div>
+<details class="iq-item reveal" id="iq-interview-01">
+  <summary><span class="iq-num">01</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--internals">Sampling</span><span class="iq-q">How does top-p differ from top-k?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>Top-k fixes the candidate count. Top-p adapts that count to the distribution. I would tune one setting at a time on representative tasks.</p></div>
+</details>
+<details class="iq-item reveal" id="iq-interview-02">
+  <summary><span class="iq-num">02</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--tradeoff">Reliability</span><span class="iq-q">Does a low temperature guarantee repeatable JSON?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>No. It can reduce variation. I use a constrained schema where supported, parse and validate the result and define a safe fallback.</p></div>
+</details>
+<details class="iq-item reveal" id="iq-interview-03">
+  <summary><span class="iq-num">03</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--trap">Performance</span><span class="iq-q">First token time is fine but completion is slow. What do you measure?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>Compare output length and tokens per second. Check queueing between steps, hardware contention and whether a shorter answer meets the same need.</p></div>
+</details>
+<details class="iq-item reveal" id="iq-interview-04">
+  <summary><span class="iq-num">04</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--scenario">Memory</span><span class="iq-q">Is a key-value cache the same as a cache of final replies?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>A key-value cache reuses intermediate attention calculations for a sequence or prefix. A response cache returns a finished answer and needs separate privacy and freshness checks.</p></div>
+</details>
+</section>
+<p class="diagram-cap">Further reading · <a href="https://huggingface.co/docs/transformers/en/main_classes/text_generation">Generation controls</a> · <a href="https://huggingface.co/docs/transformers/en/kv_cache">Key-value caching</a></p>
+<nav class="lesson-nav" aria-label="Lesson navigation"><a href="ai-transformers.html">← Inside a transformer</a><a href="ai-spring-boot.html">Next · First Spring Boot service →</a></nav>
+</main>
+<footer class="site-foot">Generating an answer · <a href="ai-roadmap.html#generation">Back to the AI path</a></footer>
+<script src="search-index.js"></script>
+<script src="aws-search-index.js"></script>
+<script src="site-search.js"></script>
+<script src="ai-notes.js"></script>
+</body>
+</html>

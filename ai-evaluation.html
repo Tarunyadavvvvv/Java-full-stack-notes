@@ -43,20 +43,21 @@
   </div>
 </header>
 <section class="site-hero reveal">
-  <span class="eyebrow-chip"><span class="n">★</span> Retrieval and agents · Stop 05</span>
+  <span class="eyebrow-chip"><span class="n">★</span> Search and evidence · Stop 19</span>
   <h1>Testing <em>AI quality.</em></h1>
   <p class="lede">A new prompt produces friendlier replies. It also approves a return that needs review. How would you catch that before customers see it?</p>
   <div class="site-stats"><div class="stat"><div class="n">5</div><div class="l">Chapters</div></div>
 <div class="stat"><div class="n">4</div><div class="l">Practice questions</div></div>
-<div class="stat"><div class="n">05 / 09</div><div class="l">AI path</div></div></div>
+<div class="stat"><div class="n">19 / 30</div><div class="l">AI path</div></div></div>
 </section>
 <main class="shell">
 <section id="cases">
   <div class="chapter-hero reveal">
-    <span class="eyebrow-chip"><span class="n">01</span> Retrieval and agents</span>
+    <span class="eyebrow-chip"><span class="n">01</span> Search and evidence</span>
     <h2>Build a small test set</h2>
     <p class="lede">Start with questions whose correct behavior you can describe. Write down what evidence is allowed and what would make an answer fail.</p>
   </div>
+<div class="callout callout--tip reveal"><div class="callout__icon" aria-hidden="true">✦</div><div class="callout__body"><b class="h">What counts as a passing answer?</b><p>Imagine two reviewers grading the same reply. Write a small checklist they can both use. For the headset example, policy B says an opened item needs a defect check. A passing reply must ask about the defect, name that source and avoid promising a refund.</p></div></div>
 <div class="tbl-wrap reveal"><table>
 <thead><tr><th>Case</th><th>Expected behavior</th><th>Failure to catch</th></tr></thead>
 <tbody>
@@ -71,7 +72,7 @@
 
 <section id="layers">
   <div class="chapter-hero reveal">
-    <span class="eyebrow-chip"><span class="n">02</span> Retrieval and agents</span>
+    <span class="eyebrow-chip"><span class="n">02</span> Search and evidence</span>
     <h2>Find which step failed</h2>
     <p class="lede">A wrong answer can begin with the search, the prompt or the model. Test each step separately.</p>
   </div>
@@ -88,7 +89,7 @@ Run C   Give no evidence            → asks for help</code></pre>
 
 <section id="release">
   <div class="chapter-hero reveal">
-    <span class="eyebrow-chip"><span class="n">03</span> Retrieval and agents</span>
+    <span class="eyebrow-chip"><span class="n">03</span> Search and evidence</span>
     <h2>Which version would you ship?</h2>
     <p class="lede">These are made-up results from the same 100 tickets. Both versions used the same source snapshot.</p>
   </div>
@@ -107,7 +108,7 @@ Run C   Give no evidence            → asks for help</code></pre>
 
 <section id="lab">
   <div class="chapter-hero reveal">
-    <span class="eyebrow-chip"><span class="n">04</span> Retrieval and agents</span>
+    <span class="eyebrow-chip"><span class="n">04</span> Search and evidence</span>
     <h2>Write a release check</h2>
     <p class="lede">Design a repeatable test for “Where is my refund?”</p>
   </div>
@@ -137,7 +138,7 @@ Run C   Give no evidence            → asks for help</code></pre>
   <div class="iq-body"><p>Track versions with latency, cost, invalid outputs and escalations. Sample answers for human review and compare matched traffic groups. If a serious claim or privacy failure appears, disable that path and replay the case before restoring it.</p></div>
 </details>
 </section>
-<nav class="lesson-nav" aria-label="Lesson navigation"><a href="ai-rag.html">← Retrieval and RAG</a><a href="ai-agents.html">Next · Tools and agents →</a></nav>
+<nav class="lesson-nav" aria-label="Lesson navigation"><a href="ai-retrieval.html">← Improving retrieval</a><a href="ai-documents.html">Next · Project 2 · Document assistant →</a></nav>
 </main>
 <footer class="site-foot">Testing AI quality · <a href="ai-roadmap.html#eval">Back to the AI path</a></footer>
 <script src="search-index.js"></script>

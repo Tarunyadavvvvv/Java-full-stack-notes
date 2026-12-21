@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Vector search and HNSW — Java developer notes</title>
+<link rel="stylesheet" href="ai-notes.css">
+</head>
+<body>
+<noscript><style>.reveal{opacity:1 !important;transform:none !important;}</style></noscript>
+
+<header class="topnav">
+  <div class="topnav__inner">
+    <a class="wordmark" href="ai-roadmap.html#vectors"><span class="wordmark__mark">AI</span>Vector search</a>
+    <div class="site-search" id="siteSearch">
+      <div class="site-search__box">
+        <svg class="site-search__icon" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="m21 21-4.3-4.3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <input type="text" class="site-search__input" id="siteSearchInput" placeholder="Search any topic or question…" autocomplete="off" aria-label="Search notes" aria-expanded="false" aria-controls="siteSearchResults">
+        <span class="site-search__kbd">/</span>
+      </div>
+      <div class="site-search__results" id="siteSearchResults"></div>
+    </div>
+    <nav class="navlinks">
+      <a class="navlink" href="ai-roadmap.html#vectors">← AI path</a>
+      <div class="contents" id="contents">
+        <button class="contents-btn" id="contentsBtn" aria-expanded="false" aria-controls="contentsPanel">
+          Contents
+          <svg viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="contents-panel" id="contentsPanel">
+<div class="contents-col">
+  <a class="contents-link" href="#metrics"><span class="code">01</span>Cosine similarity and distance</a>
+  <a class="contents-link" href="#exact"><span class="code">02</span>Build a reference search</a>
+  <a class="contents-link" href="#graph"><span class="code">03</span>How HNSW skips distant points</a>
+  <a class="contents-link" href="#lab"><span class="code">04</span>Investigate missing results</a>
+  <a class="contents-link" href="#practice"><span class="code">05</span>Interview practice</a>
+</div>
+        </div>
+      </div>
+    </nav>
+  </div>
+</header>
+<section class="site-hero reveal">
+  <span class="eyebrow-chip"><span class="n">★</span> Search and evidence · Stop 17</span>
+  <h1>Vector search <em>and HNSW.</em></h1>
+  <p class="lede">Someone types “money back”. The policy says “refund”. Exact text search may miss it. A useful embedding places similar meanings close together. How do we measure close?</p>
+  <div class="site-stats"><div class="stat"><div class="n">5</div><div class="l">Chapters</div></div>
+<div class="stat"><div class="n">4</div><div class="l">Practice questions</div></div>
+<div class="stat"><div class="n">17 / 30</div><div class="l">AI path</div></div></div>
+</section>
+<main class="shell">
+<section id="metrics">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">01</span> Search and evidence</span>
+    <h2>Cosine similarity and distance</h2>
+    <p class="lede">A vector is an ordered list of numbers. Imagine a map with two axes. Our query is Q = [1, 0]. A is [3, 0] and B is [1, 1]. These numbers are invented so we can check them by hand.</p>
+  </div>
+<div class="tbl-wrap reveal"><table>
+<thead><tr><th>Measure</th><th>A compared with Q</th><th>B compared with Q</th></tr></thead>
+<tbody>
+<tr><td>Dot product</td><td>1 × 3 + 0 × 0 = 3</td><td>1 × 1 + 0 × 1 = 1</td></tr>
+<tr><td>Euclidean distance</td><td>2 steps</td><td>1 step</td></tr>
+<tr><td>Cosine similarity</td><td>3 ÷ (1 × 3) = 1</td><td>1 ÷ (1 × √2) ≈ 0.71</td></tr>
+</tbody></table></div>
+<p>Dot product rewards alignment and can reward length. Euclidean distance is the straight line between points. Smaller is closer. Cosine compares direction. Divide the dot product by both vector lengths. A points in the same direction as Q, even though B is nearer in straight-line distance.</p>
+<p>Find length by squaring each coordinate, adding the squares and taking the square root. For [1, 1] the result is √2. For a zero vector cosine is undefined. Investigate why you got an empty signal rather than quietly treating it as a strong match.</p>
+</section>
+
+<section id="exact">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">02</span> Search and evidence</span>
+    <h2>Build a reference search</h2>
+    <p class="lede">Exact search scores every permitted row and keeps the best k results. With a handful of rows you can do it in plain Python.</p>
+  </div>
+<div class="code-window reveal">
+  <div class="code-window__bar"><span class="d"></span><span class="d"></span><span class="d"></span><span class="fname">nearest.py</span></div>
+  <pre><code>from math import sqrt
+
+def cosine(a, b):
+    if len(a) != len(b):
+        raise ValueError("Different dimensions")
+    def length(v):
+        return sqrt(sum(x*x for x in v))
+    scale = length(a) * length(b)
+    if not scale:
+        raise ValueError("Zero-length vector")
+    return sum(x*y for x, y in zip(a, b)) / scale
+
+q = [1, 0]
+docs = {"A": [3, 0], "B": [1, 1], "C": [-1, 0]}
+ranked = sorted(docs, key=lambda k: cosine(q, docs[k]), reverse=True)
+print(ranked)  # A, B, C</code></pre>
+</div>
+<p>Normalising a vector means dividing every coordinate by its length. For vectors of length one, dot product and cosine agree. Use the distance the embedding model was designed for. Two models can produce equal length arrays whose coordinates mean different things.</p>
+</section>
+
+<section id="graph">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">03</span> Search and evidence</span>
+    <h2>How HNSW skips distant points</h2>
+    <p class="lede">HNSW stands for Hierarchical Navigable Small World. It connects vectors to neighbours in a graph. Imagine a road map with express routes above local streets.</p>
+  </div>
+<div class="panel diagram-panel reveal">
+  <div class="soft-flow">
+    <div class="soft-node"><b>Upper layers</b><span>Longer jumps</span></div>
+    <svg class="soft-arrow" viewBox="0 0 44 24"><path d="M2 12h34m0 0-8-7m8 7-8 7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="soft-node is-accent"><b>Bottom layer</b><span>Explore neighbours</span></div>
+    <svg class="soft-arrow" viewBox="0 0 44 24"><path d="M2 12h34m0 0-8-7m8 7-8 7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="soft-node"><b>Result</b><span>Best candidates seen</span></div>
+  </div>
+  <p class="diagram-cap">The graph is built before the query. A route can miss a good neighbour, so measure the error.</p>
+</div>
+<p>Start near the top, move toward closer neighbours, then descend. At the bottom keep a list of promising candidates and explore their neighbours. This is approximate nearest neighbour search. It can save time on large collections at the cost of extra memory and occasional misses.</p>
+<div class="tbl-wrap reveal"><table>
+<thead><tr><th>Setting</th><th>Plain meaning</th><th>Cost of raising it</th></tr></thead>
+<tbody>
+<tr><td>M</td><td>How many links a node can keep</td><td>More memory and build work</td></tr>
+<tr><td>ef_construction</td><td>How widely to search while building</td><td>Slower indexing</td></tr>
+<tr><td>ef_search</td><td>How widely to explore for a request</td><td>More query work</td></tr>
+</tbody></table></div>
+<p>Names and supported controls depend on the search engine. Compare against exact results on the same permitted records. If exact top three are A, B, C and approximate results are A, C, D, recall against exact search at three is 2 ÷ 3. This does not tell us if A answered a real customer question.</p>
+</section>
+
+<section id="lab">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">04</span> Search and evidence</span>
+    <h2>Investigate missing results</h2>
+    <p class="lede">Your exact and approximate lists agree perfectly, but users receive old policies. Would a wider graph search help?</p>
+  </div>
+<details class="accordion"><summary><span class="accordion__chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>Check your answer</summary><div class="accordion__body"><p>Both searches may be faithfully selecting stale documents. Inspect the active document versions, filters, chunk boundaries and query wording. Compare with a human-labelled correct passage. Change the graph only if it is losing good exact matches.</p></div></details>
+</section>
+
+<section id="practice">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">05</span> Interview room</span>
+    <h2>Interview practice</h2>
+    <p class="lede">Answer out loud first. Explain your choice, one way it can fail and how you would check it.</p>
+  </div>
+<details class="iq-item reveal" id="iq-interview-01">
+  <summary><span class="iq-num">01</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--internals">Math</span><span class="iq-q">Why can cosine and distance disagree?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>Cosine ignores length. Distance includes it. A long vector in the same direction can win on cosine and lose on distance.</p></div>
+</details>
+<details class="iq-item reveal" id="iq-interview-02">
+  <summary><span class="iq-num">02</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--tradeoff">Decision</span><span class="iq-q">Would you start with a graph for 500 short documents?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>I would time an exact scan. If it already meets the response target it is easier to operate and gives a reference when more data arrives.</p></div>
+</details>
+<details class="iq-item reveal" id="iq-interview-03">
+  <summary><span class="iq-num">03</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--trap">Change</span><span class="iq-q">Can we mix embeddings after upgrading a model if both use 768 numbers?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>Dimensions alone are insufficient. I would embed the collection with the new model in a separate index, use matching query embeddings, compare quality and switch both together.</p></div>
+</details>
+<details class="iq-item reveal" id="iq-interview-04">
+  <summary><span class="iq-num">04</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--scenario">Trade-off</span><span class="iq-q">How would you choose search effort?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>Measure latency, memory and recall against exact search across representative queries including narrow permission filters. Pick the smallest effort meeting the target.</p></div>
+</details>
+</section>
+<p class="diagram-cap">Further reading · <a href="https://docs.opensearch.org/latest/vector-search/vector-search-techniques/approximate-knn/">OpenSearch approximate search</a> · <a href="https://arxiv.org/abs/1603.09320">HNSW paper</a></p>
+<nav class="lesson-nav" aria-label="Lesson navigation"><a href="ai-rag.html">← Retrieval and RAG</a><a href="ai-retrieval.html">Next · Improving retrieval →</a></nav>
+</main>
+<footer class="site-foot">Vector search and HNSW · <a href="ai-roadmap.html#vectors">Back to the AI path</a></footer>
+<script src="search-index.js"></script>
+<script src="aws-search-index.js"></script>
+<script src="site-search.js"></script>
+<script src="ai-notes.js"></script>
+</body>
+</html>

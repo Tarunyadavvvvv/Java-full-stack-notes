@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Trees and ensembles — Java developer notes</title>
+<link rel="stylesheet" href="ai-notes.css">
+</head>
+<body>
+<noscript><style>.reveal{opacity:1 !important;transform:none !important;}</style></noscript>
+
+<header class="topnav">
+  <div class="topnav__inner">
+    <a class="wordmark" href="ai-roadmap.html#trees"><span class="wordmark__mark">AI</span>Trees</a>
+    <div class="site-search" id="siteSearch">
+      <div class="site-search__box">
+        <svg class="site-search__icon" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="m21 21-4.3-4.3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <input type="text" class="site-search__input" id="siteSearchInput" placeholder="Search any topic or question…" autocomplete="off" aria-label="Search notes" aria-expanded="false" aria-controls="siteSearchResults">
+        <span class="site-search__kbd">/</span>
+      </div>
+      <div class="site-search__results" id="siteSearchResults"></div>
+    </div>
+    <nav class="navlinks">
+      <a class="navlink" href="ai-roadmap.html#trees">← AI path</a>
+      <div class="contents" id="contents">
+        <button class="contents-btn" id="contentsBtn" aria-expanded="false" aria-controls="contentsPanel">
+          Contents
+          <svg viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="contents-panel" id="contentsPanel">
+<div class="contents-col">
+  <a class="contents-link" href="#split"><span class="code">01</span>Follow a decision tree</a>
+  <a class="contents-link" href="#forest"><span class="code">02</span>How a random forest combines trees</a>
+  <a class="contents-link" href="#boost"><span class="code">03</span>How XGBoost corrects mistakes</a>
+  <a class="contents-link" href="#lab"><span class="code">04</span>Catch the shortcut</a>
+  <a class="contents-link" href="#practice"><span class="code">05</span>Interview practice</a>
+</div>
+        </div>
+      </div>
+    </nav>
+  </div>
+</header>
+<section class="site-hero reveal">
+  <span class="eyebrow-chip"><span class="n">★</span> Machine learning · Stop 06</span>
+  <h1>Decision trees <em>and ensembles.</em></h1>
+  <p class="lede">Could you estimate a wait by asking a few yes or no questions? A tree learns which questions to ask from old examples.</p>
+  <div class="site-stats"><div class="stat"><div class="n">5</div><div class="l">Chapters</div></div>
+<div class="stat"><div class="n">4</div><div class="l">Practice questions</div></div>
+<div class="stat"><div class="n">06 / 30</div><div class="l">AI path</div></div></div>
+</section>
+<main class="shell">
+<section id="split">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">01</span> Machine learning</span>
+    <h2>Follow a decision tree</h2>
+    <p class="lede">A branch is a choice. A leaf is where you stop and make a prediction. Imagine the following eight tickets.</p>
+  </div>
+<div class="tbl-wrap reveal"><table>
+<thead><tr><th>People ahead</th><th>Number of tickets</th><th>Late replies</th></tr></thead>
+<tbody>
+<tr><td>0 to 4</td><td>4</td><td>0</td></tr>
+<tr><td>5 to 9</td><td>2</td><td>1</td></tr>
+<tr><td>10 or more</td><td>2</td><td>2</td></tr>
+</tbody></table></div>
+<p>Before asking anything, three of eight were late. Ask “Are there at least five people ahead?” The no branch has zero late replies out of four. The yes branch has three out of four. We separated a mixed group into clearer groups.</p>
+<div class="code-window reveal">
+  <div class="code-window__bar"><span class="d"></span><span class="d"></span><span class="d"></span><span class="fname">A small tree learned from these cases</span></div>
+  <pre><code>People ahead &lt; 5?
+  yes -&gt; 0 of 4 late
+  no  -&gt; People ahead &lt; 10?
+           yes -&gt; 1 of 2 late
+           no  -&gt; 2 of 2 late</code></pre>
+</div>
+<p>A queue of seven goes right and then to the middle group. The estimated rate is 1 ÷ 2. Two examples are weak evidence. A minimum leaf size can prevent a split based on so few rows.</p>
+<p>How is the question chosen? One measure of how mixed a group is uses 2 × p × (1 − p) for two classes. Here p is the fraction late. This is called Gini impurity. It is zero for a pure group. The first split reduces it from about 0.469 to (0 + 0.375) ÷ 2 = 0.1875 because both groups have four rows. Try several splits and prefer a larger reduction.</p>
+</section>
+
+<section id="forest">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">02</span> Machine learning</span>
+    <h2>How a random forest combines trees</h2>
+    <p class="lede">A different training sample might move that first split. A random forest trains many trees on slightly different versions of the problem.</p>
+  </div>
+<p>Each tree typically draws rows with replacement. Drawing a row puts it back in the pool, so it can appear twice. At a split the tree also considers a random subset of features. This makes the trees less likely to repeat exactly the same errors.</p>
+<p>Imagine three trees estimate late probabilities of 0.2, 0.6 and 0.7. Averaging gives 0.5. Scikit-learn’s random forest classifier averages class probabilities. You still need to choose what action to take at 0.5.</p>
+</section>
+
+<section id="boost">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">03</span> Machine learning</span>
+    <h2>How XGBoost corrects mistakes</h2>
+    <p class="lede">Boosting builds a sequence. To see why, predict minutes instead of class labels.</p>
+  </div>
+<div class="panel diagram-panel reveal">
+  <div class="soft-flow">
+    <div class="soft-node"><b>First estimate</b><span>10 minutes</span></div>
+    <svg class="soft-arrow" viewBox="0 0 44 24"><path d="M2 12h34m0 0-8-7m8 7-8 7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="soft-node is-accent"><b>Actual wait</b><span>16 minutes</span></div>
+    <svg class="soft-arrow" viewBox="0 0 44 24"><path d="M2 12h34m0 0-8-7m8 7-8 7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="soft-node"><b>Remaining error</b><span>6 minutes</span></div>
+  </div>
+  <p class="diagram-cap">For squared error a new tree can learn to predict the remaining error across many tickets.</p>
+</div>
+<p>If the next tree suggests adding six minutes and the learning rate is 0.5, the new estimate is 10 + 0.5 × 6 = 13. Later trees work on what is still wrong. XGBoost uses information about how the loss changes and penalises complexity. For classification the correction is applied to an internal score.</p>
+<div class="callout callout--tip reveal"><div class="callout__icon" aria-hidden="true">✦</div><div class="callout__body"><b class="h">Pick a model with evidence</b><p>Compare a small tree, forest and boosted trees on the same split. Measure missed delays, time per prediction and model size. A small improvement may be hard to justify if support must explain every decision.</p></div></div>
+</section>
+
+<section id="lab">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">04</span> Machine learning</span>
+    <h2>Catch the shortcut</h2>
+    <p class="lede">The first split uses the ticket number. Older tickets had slow service. What happens when all new IDs are larger?</p>
+  </div>
+<details class="accordion"><summary><span class="accordion__chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>Check your answer</summary><div class="accordion__body"><p>The tree may send every new ticket down the same branch. Remove the identifier. Try staffing and queue length instead and test on a later period. Check why older service differed.</p></div></details>
+</section>
+
+<section id="practice">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">05</span> Interview room</span>
+    <h2>Interview practice</h2>
+    <p class="lede">Answer out loud first. Explain your choice, one way it can fail and how you would check it.</p>
+  </div>
+<details class="iq-item reveal" id="iq-interview-01">
+  <summary><span class="iq-num">01</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--internals">Internals</span><span class="iq-q">What does a tree learn that a simple line may miss?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>A tree can apply a different rule after a threshold. The effect of queue length can change when the night shift starts. I can represent it with two splits.</p></div>
+</details>
+<details class="iq-item reveal" id="iq-interview-02">
+  <summary><span class="iq-num">02</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--tradeoff">Trade-off</span><span class="iq-q">Forest or XGBoost for the first experiment?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>I start with a small baseline and a forest for a comparison with limited tuning. I try boosting when the validation gain justifies tuning depth, learning rate and number of trees.</p></div>
+</details>
+<details class="iq-item reveal" id="iq-interview-03">
+  <summary><span class="iq-num">03</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--trap">Failure</span><span class="iq-q">Will more trees fix a label leak?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>No. They can all learn the same unavailable clue. I check when every feature was generated and rerun the evaluation without it.</p></div>
+</details>
+<details class="iq-item reveal" id="iq-interview-04">
+  <summary><span class="iq-num">04</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--scenario">Scale</span><span class="iq-q">Why can a random forest train trees in parallel more easily?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>Each tree uses its own sample. A boosting round needs information from previous predictions. Work within one round can still run in parallel.</p></div>
+</details>
+</section>
+<p class="diagram-cap">Further reading · <a href="https://scikit-learn.org/stable/modules/ensemble.html">Ensembles</a> · <a href="https://xgboost.readthedocs.io/en/stable/tutorials/model.html">XGBoost trees</a></p>
+<nav class="lesson-nav" aria-label="Lesson navigation"><a href="ai-training.html">← Training and testing</a><a href="ai-predict.html">Next · Project 1 · Prediction API →</a></nav>
+</main>
+<footer class="site-foot">Trees and ensembles · <a href="ai-roadmap.html#trees">Back to the AI path</a></footer>
+<script src="search-index.js"></script>
+<script src="aws-search-index.js"></script>
+<script src="site-search.js"></script>
+<script src="ai-notes.js"></script>
+</body>
+</html>

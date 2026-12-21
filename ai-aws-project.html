@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Project 4 · AWS assistant — Java developer notes</title>
+<link rel="stylesheet" href="ai-notes.css">
+</head>
+<body>
+<noscript><style>.reveal{opacity:1 !important;transform:none !important;}</style></noscript>
+
+<header class="topnav">
+  <div class="topnav__inner">
+    <a class="wordmark" href="ai-roadmap.html#aws-project"><span class="wordmark__mark">AI</span>AWS project</a>
+    <div class="site-search" id="siteSearch">
+      <div class="site-search__box">
+        <svg class="site-search__icon" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="m21 21-4.3-4.3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <input type="text" class="site-search__input" id="siteSearchInput" placeholder="Search any topic or question…" autocomplete="off" aria-label="Search notes" aria-expanded="false" aria-controls="siteSearchResults">
+        <span class="site-search__kbd">/</span>
+      </div>
+      <div class="site-search__results" id="siteSearchResults"></div>
+    </div>
+    <nav class="navlinks">
+      <a class="navlink" href="ai-roadmap.html#aws-project">← AI path</a>
+      <div class="contents" id="contents">
+        <button class="contents-btn" id="contentsBtn" aria-expanded="false" aria-controls="contentsPanel">
+          Contents
+          <svg viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="contents-panel" id="contentsPanel">
+<div class="contents-col">
+  <a class="contents-link" href="#map"><span class="code">01</span>Separate indexing from search</a>
+  <a class="contents-link" href="#simulate"><span class="code">02</span>Run a failed update locally</a>
+  <a class="contents-link" href="#build"><span class="code">03</span>Build the AWS pipeline</a>
+  <a class="contents-link" href="#lab"><span class="code">04</span>Handle a partially successful sync</a>
+  <a class="contents-link" href="#practice"><span class="code">05</span>Interview practice</a>
+</div>
+        </div>
+      </div>
+    </nav>
+  </div>
+</header>
+<section class="site-hero reveal">
+  <span class="eyebrow-chip"><span class="n">★</span> AI on AWS · Stop 27</span>
+  <h1>Project 4 · <em>AWS assistant</em></h1>
+  <p class="lede">Move the policy assistant from a Python list to a cloud design. First simulate a broken update on your laptop. Then follow the optional AWS walkthrough with the same test cases.</p>
+  <div class="site-stats"><div class="stat"><div class="n">5</div><div class="l">Chapters</div></div>
+<div class="stat"><div class="n">4</div><div class="l">Practice questions</div></div>
+<div class="stat"><div class="n">27 / 30</div><div class="l">AI path</div></div></div>
+</section>
+<main class="shell">
+<section id="map">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">01</span> AI on AWS</span>
+    <h2>Separate indexing from search</h2>
+    <p class="lede">A policy editor uploads a file once. Hundreds of people may read it. Build the index when the file changes so a question does not start a new indexing job.</p>
+  </div>
+<div class="tbl-wrap reveal"><table>
+<thead><tr><th>Component</th><th>Plain meaning</th><th>Its job here</th></tr></thead>
+<tbody>
+<tr><td>S3</td><td>File storage</td><td>Store approved documents and metadata</td></tr>
+<tr><td>Lambda</td><td>A function triggered by an event</td><td>Check an upload and start a workflow</td></tr>
+<tr><td>Step Functions</td><td>A saved sequence of steps</td><td>Wait for indexing and handle errors</td></tr>
+<tr><td>Bedrock Knowledge Bases</td><td>Managed document retrieval</td><td>Split documents and create embeddings</td></tr>
+<tr><td>OpenSearch Serverless</td><td>Searchable index</td><td>Hold vectors and searchable fields</td></tr>
+<tr><td>Spring Boot</td><td>Application API</td><td>Check access, request evidence and verify the response</td></tr>
+</tbody></table></div>
+<div class="panel diagram-panel reveal">
+  <div class="soft-flow">
+    <div class="soft-node"><b>Upload</b><span>S3 and Lambda</span></div>
+    <svg class="soft-arrow" viewBox="0 0 44 24"><path d="M2 12h34m0 0-8-7m8 7-8 7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="soft-node is-accent"><b>Coordinate</b><span>Step Functions</span></div>
+    <svg class="soft-arrow" viewBox="0 0 44 24"><path d="M2 12h34m0 0-8-7m8 7-8 7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="soft-node"><b>Index</b><span>Knowledge Base and OpenSearch</span></div>
+  </div>
+  <p class="diagram-cap">This path prepares the documents. Search traffic uses the index that has already been checked.</p>
+</div>
+<p>On the read path the signed-in user calls Spring Boot. Java determines the permitted shop, asks the knowledge base for matching passages and checks their source versions. It can now show an exact quote or ask a model for a cited draft. Use a manual fallback if the evidence is missing.</p>
+</section>
+
+<section id="simulate">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">02</span> AI on AWS</span>
+    <h2>Run a failed update locally</h2>
+    <p class="lede">Event notifications can arrive more than once. Imagine version 2 finishes before a delayed event for version 1. Now version 3 fails its checks. Which version should answer?</p>
+  </div>
+<div class="code-window reveal">
+  <div class="code-window__bar"><span class="d"></span><span class="d"></span><span class="d"></span><span class="fname">publish.py · no AWS account required</span></div>
+  <pre><code>active = {}
+def publish(shop, revision, tested):
+    if not tested:
+        return "hold"
+    if revision &lt;= active.get(shop, 0):
+        return "skip"
+    active[shop] = revision
+    return "publish"
+
+for event in [("River", 2, True), ("River", 2, True),
+              ("River", 1, True), ("River", 3, False)]:
+    print(publish(*event))
+assert active == {"River": 2}
+print(active)</code></pre>
+</div>
+<p>Expect publish, skip, skip, hold. The revision is a sequence assigned by the application. S3 version IDs are opaque identifiers. Never sort them as release numbers. A real system needs a durable conditional write so simultaneous workers cannot both publish.</p>
+<p>The example assumes the old version is still permitted. If it was withdrawn, block it immediately. Fall back to manual review while the replacement is checked. This small program simulates release choices only.</p>
+</section>
+
+<section id="build">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">03</span> AI on AWS</span>
+    <h2>Build the AWS pipeline</h2>
+    <p class="lede">This optional lab creates resources that can incur charges. Use a sandbox account with synthetic data. Check pricing and Region support first. A budget alert warns you about spend and does not cap it.</p>
+  </div>
+<p><strong>1. Prepare two documents.</strong> In a private S3 bucket create a folder for a candidate release. Put “River accepts returns within 14 days” in river.txt. Put Hill’s 30-day rule in hill.txt. Add the following file beside river.txt. Create a matching file for Hill with a different shop and document ID.</p>
+<div class="code-window reveal">
+  <div class="code-window__bar"><span class="d"></span><span class="d"></span><span class="d"></span><span class="fname">river.txt.metadata.json</span></div>
+  <pre><code>{"metadataAttributes":{"shop":"River","document":"R2"}}</code></pre>
+</div>
+<p><strong>2. Index the candidate.</strong> Create a Bedrock knowledge base using that S3 prefix, an embedding model available in your Region and a compatible OpenSearch Serverless vector store. Scope the service role to the required sources and index. Sync the source. Check job status and failed document counts. Keep this candidate separate from the index serving users.</p>
+<p><strong>3. Inspect retrieval first.</strong> Send this example Retrieve body to the candidate knowledge base through the Bedrock Agent Runtime SDK or reproduce the settings in the test console. Java must build the filter from the user's authorised shop. Require a filter even if the caller omits one.</p>
+<div class="code-window reveal">
+  <div class="code-window__bar"><span class="d"></span><span class="d"></span><span class="d"></span><span class="fname">Retrieve request body · River</span></div>
+  <pre><code>{
+  "retrievalQuery": {"text": "How long do I have to return an item?"},
+  "retrievalConfiguration": {
+    "vectorSearchConfiguration": {
+      "numberOfResults": 3,
+      "filter": {"equals": {"key": "shop", "value": "River"}}
+    }
+  }
+}</code></pre>
+</div>
+<p><strong>4. Verify and release.</strong> Inspect every passage and source. Repeat as Hill. Deny an unknown shop before the search. Ask about a warranty and verify the application can decline unrelated evidence. Only then add generation and check the number and cited source. Switch the approved index reference and keep a tested way back.</p>
+<p><strong>5. Automate after one manual success.</strong> Upload a release manifest last. It lists the exact files, versions and expected checks. Configure S3 events for manifests only. Let Lambda validate the manifest and start Step Functions. For each candidate, start one ingestion job using a stable client token for retries. Wait, check job status, run the test set and record the release decision. Set time and retry limits. Route failures to review.</p>
+<div class="callout callout--tip reveal"><div class="callout__icon" aria-hidden="true">✦</div><div class="callout__body"><b class="h">Clean up the lab</b><p>Disable event triggers, stop test workflows and remove lab resources you created. Check the knowledge base, OpenSearch collection, versioned S3 objects, functions, workflows, logs and roles separately. Review billing after cleanup. Deleting one component may leave others running.</p></div></div>
+</section>
+
+<section id="lab">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">04</span> AI on AWS</span>
+    <h2>Handle a partially successful sync</h2>
+    <p class="lede">A job finishes but one of two policy files failed to import. Searching River works. Should Hill traffic go to this candidate?</p>
+  </div>
+<p>Portfolio evidence · Include your two paths, sample files, expected results, failure event and cleanup checklist. Distinguish local simulation from any cloud calls you actually ran.</p>
+<details class="accordion"><summary><span class="accordion__chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>Check your answer</summary><div class="accordion__body"><p>Hold the release. Compare the manifest with ingested documents, inspect failure details and run both shop tests again after repair. Success for one shop cannot establish coverage for the other.</p></div></details>
+</section>
+
+<section id="practice">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">05</span> Interview room</span>
+    <h2>Interview practice</h2>
+    <p class="lede">Answer out loud first. Explain your choice, one way it can fail and how you would check it.</p>
+  </div>
+<details class="iq-item reveal" id="iq-interview-01">
+  <summary><span class="iq-num">01</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--internals">Choice</span><span class="iq-q">Why use a manifest rather than trigger on every document?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>The metadata and source may arrive separately. A final manifest names the intended release. The worker verifies completeness and ignores duplicate events before starting work.</p></div>
+</details>
+<details class="iq-item reveal" id="iq-interview-02">
+  <summary><span class="iq-num">02</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--tradeoff">Security</span><span class="iq-q">What if the metadata filter is missing?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>Stop the request before retrieval. Make source ownership part of the trusted ingestion process and verify results against current access rules. Consider isolated indexes for stronger separation.</p></div>
+</details>
+<details class="iq-item reveal" id="iq-interview-03">
+  <summary><span class="iq-num">03</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--trap">Cost</span><span class="iq-q">What costs remain while no one is chatting?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>Storage, search capacity, logs and any provisioned resources may still cost money. I check those separately from embedding, generation and workflow requests.</p></div>
+</details>
+<details class="iq-item reveal" id="iq-interview-04">
+  <summary><span class="iq-num">04</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--scenario">Operations</span><span class="iq-q">What is your simplest first version?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>Use an approved manual sync and a quote-only endpoint. Add the automated workflow once updates, failures and permissions are understood. Measure whether generated summaries help users.</p></div>
+</details>
+</section>
+<p class="diagram-cap">Further reading · <a href="https://docs.aws.amazon.com/bedrock/latest/userguide/s3-data-source-connector.html">S3 source files</a> · <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/EventNotifications.html">S3 events</a> · <a href="https://docs.aws.amazon.com/bedrock/latest/APIReference/API_agent_StartIngestionJob.html">Ingestion jobs</a> · <a href="https://docs.aws.amazon.com/bedrock/latest/APIReference/API_agent-runtime_Retrieve.html">Retrieve API</a> · <a href="https://docs.aws.amazon.com/step-functions/latest/dg/concepts-error-handling.html">Workflow errors</a> · <a href="https://aws.amazon.com/bedrock/pricing/">Bedrock pricing</a> · <a href="https://aws.amazon.com/opensearch-service/pricing/">OpenSearch pricing</a></p>
+<nav class="lesson-nav" aria-label="Lesson navigation"><a href="ai-hosting.html">← SageMaker and GPUs</a><a href="ai-operations.html">Next · MLOps and LLMOps →</a></nav>
+</main>
+<footer class="site-foot">Project 4 · AWS assistant · <a href="ai-roadmap.html#aws-project">Back to the AI path</a></footer>
+<script src="search-index.js"></script>
+<script src="aws-search-index.js"></script>
+<script src="site-search.js"></script>
+<script src="ai-notes.js"></script>
+</body>
+</html>

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Working with data — Java developer notes</title>
+<link rel="stylesheet" href="ai-notes.css">
+</head>
+<body>
+<noscript><style>.reveal{opacity:1 !important;transform:none !important;}</style></noscript>
+
+<header class="topnav">
+  <div class="topnav__inner">
+    <a class="wordmark" href="ai-roadmap.html#data"><span class="wordmark__mark">AI</span>Data</a>
+    <div class="site-search" id="siteSearch">
+      <div class="site-search__box">
+        <svg class="site-search__icon" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="m21 21-4.3-4.3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <input type="text" class="site-search__input" id="siteSearchInput" placeholder="Search any topic or question…" autocomplete="off" aria-label="Search notes" aria-expanded="false" aria-controls="siteSearchResults">
+        <span class="site-search__kbd">/</span>
+      </div>
+      <div class="site-search__results" id="siteSearchResults"></div>
+    </div>
+    <nav class="navlinks">
+      <a class="navlink" href="ai-roadmap.html#data">← AI path</a>
+      <div class="contents" id="contents">
+        <button class="contents-btn" id="contentsBtn" aria-expanded="false" aria-controls="contentsPanel">
+          Contents
+          <svg viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="contents-panel" id="contentsPanel">
+<div class="contents-col">
+  <a class="contents-link" href="#setup"><span class="code">01</span>Start a Jupyter notebook</a>
+  <a class="contents-link" href="#table"><span class="code">02</span>Build a table with pandas</a>
+  <a class="contents-link" href="#clean"><span class="code">03</span>Clean data and calculate with NumPy</a>
+  <a class="contents-link" href="#lab"><span class="code">04</span>Find the hidden assumption</a>
+  <a class="contents-link" href="#practice"><span class="code">05</span>Interview practice</a>
+</div>
+        </div>
+      </div>
+    </nav>
+  </div>
+</header>
+<section class="site-hero reveal">
+  <span class="eyebrow-chip"><span class="n">★</span> Python and data · Stop 04</span>
+  <h1>Working <em>with data.</em></h1>
+  <p class="lede">A dashboard says the average wait is 12 minutes. Did it count repeated tickets? Did it treat missing times as zero? Rebuild the number from a small table.</p>
+  <div class="site-stats"><div class="stat"><div class="n">5</div><div class="l">Chapters</div></div>
+<div class="stat"><div class="n">4</div><div class="l">Practice questions</div></div>
+<div class="stat"><div class="n">04 / 30</div><div class="l">AI path</div></div></div>
+</section>
+<main class="shell">
+<section id="setup">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">01</span> Python and data</span>
+    <h2>Start a Jupyter notebook</h2>
+    <p class="lede">Use the environment from the Python lesson. pip installs packages. NumPy works with arrays of numbers. pandas works with tables that have named columns.</p>
+  </div>
+<div class="code-window reveal">
+  <div class="code-window__bar"><span class="d"></span><span class="d"></span><span class="d"></span><span class="fname">PowerShell</span></div>
+  <pre><code>.\.venv\Scripts\python.exe -m pip install numpy pandas jupyterlab
+.\.venv\Scripts\python.exe -m jupyterlab</code></pre>
+</div>
+<p>JupyterLab opens a local workspace. Choose a Python notebook. Each box, called a cell, can hold a few lines of code. Press Shift + Enter to run it. Run the following boxes in order. You can also put the Python code in one file and run it like tickets.py.</p>
+<div class="callout callout--tip reveal"><div class="callout__icon" aria-hidden="true">✦</div><div class="callout__body"><b class="h">A result you can repeat</b><p>A notebook remembers old variables. If you edit an early cell, restart the kernel and run every cell in order. The kernel is the Python process doing the work.</p></div></div>
+</section>
+
+<section id="table">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">02</span> Python and data</span>
+    <h2>Build a table with pandas</h2>
+    <p class="lede">We received five rows. The second copy of B is a repeated delivery. C has no recorded wait.</p>
+  </div>
+<div class="code-window reveal">
+  <div class="code-window__bar"><span class="d"></span><span class="d"></span><span class="d"></span><span class="fname">Cell 1 · one row per message</span></div>
+  <pre><code>import pandas as pd
+import numpy as np
+
+df = pd.DataFrame({
+    "id": ["A", "B", "B", "C", "D"],
+    "queue": ["web", "app", "app", "web", "app"],
+    "wait": [0, 12, 12, None, 24]
+})
+print(df.shape)
+print(df.isna().sum())
+print(df[df["wait"] &gt;= 15])</code></pre>
+</div>
+<p>A DataFrame is the whole table. A Series is one column, such as df["wait"]. The shape is (5, 3), meaning five rows and three columns. isna marks missing entries. The sum counts one missing wait. The last line keeps only D because its wait is at least 15.</p>
+<p>Reading a CSV file? Replace the DataFrame creation with <code>df = pd.read_csv('tickets.csv')</code> if it has the same column names. Check the types and units before calculating anything.</p>
+</section>
+
+<section id="clean">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">03</span> Python and data</span>
+    <h2>Clean data and calculate with NumPy</h2>
+    <p class="lede">Here an identical row is an accidental copy. In a real event log, repeated ticket IDs can also mean legitimate updates. Agree on what one row represents.</p>
+  </div>
+<div class="code-window reveal">
+  <div class="code-window__bar"><span class="d"></span><span class="d"></span><span class="d"></span><span class="fname">Cell 2 · clean before measuring</span></div>
+  <pre><code>unique = df.drop_duplicates()
+known = unique.dropna(subset=["wait"])
+minutes = known["wait"].to_numpy()
+print(minutes * 60)
+print(np.mean(minutes))
+print(known.groupby("queue")["wait"].mean())</code></pre>
+</div>
+<p>The array contains 0, 12 and 24. Multiplying by 60 converts each number to seconds, giving 0, 720 and 1440. A regular Python list multiplied by 60 would repeat its contents. The average is 36 ÷ 3 = 12 minutes.</p>
+<div class="tbl-wrap reveal"><table>
+<thead><tr><th>Queue</th><th>Known waits</th><th>Mean</th><th>Missing</th></tr></thead>
+<tbody>
+<tr><td>web</td><td>0</td><td>0</td><td>1</td></tr>
+<tr><td>app</td><td>12 and 24</td><td>18</td><td>0</td></tr>
+</tbody></table></div>
+<p>Can we say the web queue is faster? We have one measured case. If long waits cause the tracking system to stop reporting, dropping those cases makes the result look too good. Report coverage as well as the mean.</p>
+</section>
+
+<section id="lab">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">04</span> Python and data</span>
+    <h2>Find the hidden assumption</h2>
+    <p class="lede">A colleague replaces the missing wait with zero after removing duplicates. What will the new average be? How would you explain the change?</p>
+  </div>
+<details class="accordion"><summary><span class="accordion__chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>Check your answer</summary><div class="accordion__body"><p>The new average is 36 ÷ 4 = 9. Nobody was served faster. We silently claimed C had no wait. Keep it unknown, show that 3 of 4 tickets have a measurement and find out why C is missing.</p></div></details>
+</section>
+
+<section id="practice">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">05</span> Interview room</span>
+    <h2>Interview practice</h2>
+    <p class="lede">Answer out loud first. Explain your choice, one way it can fail and how you would check it.</p>
+  </div>
+<details class="iq-item reveal" id="iq-interview-01">
+  <summary><span class="iq-num">01</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--internals">Basics</span><span class="iq-q">When do you use NumPy instead of pandas?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>I use pandas to inspect named columns, join and group records. I use NumPy for numerical operations across an array. I check column order and units at the handoff.</p></div>
+</details>
+<details class="iq-item reveal" id="iq-interview-02">
+  <summary><span class="iq-num">02</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--tradeoff">Data</span><span class="iq-q">Can removing duplicates damage a training set?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>Yes. An update can share an ID with the original event. I define the unit of observation and compare event IDs and timestamps before dropping anything.</p></div>
+</details>
+<details class="iq-item reveal" id="iq-interview-03">
+  <summary><span class="iq-num">03</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--trap">Failure</span><span class="iq-q">The notebook works for you and fails for me. What do you check?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>I restart and run from the first cell, then compare package versions, file paths, input columns and a tiny known example.</p></div>
+</details>
+<details class="iq-item reveal" id="iq-interview-04">
+  <summary><span class="iq-num">04</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--scenario">Interview</span><span class="iq-q">Would you fill all missing values with the mean?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>First I ask why the values are missing. If filling is justified I estimate the replacement from training rows only and test whether a separate missing flag helps.</p></div>
+</details>
+</section>
+<p class="diagram-cap">Further reading · <a href="https://pandas.pydata.org/docs/getting_started/intro_tutorials/01_table_oriented.html">pandas tables</a></p>
+<nav class="lesson-nav" aria-label="Lesson navigation"><a href="ai-python.html">← Python for Java developers</a><a href="ai-training.html">Next · Training and testing →</a></nav>
+</main>
+<footer class="site-foot">Working with data · <a href="ai-roadmap.html#data">Back to the AI path</a></footer>
+<script src="search-index.js"></script>
+<script src="aws-search-index.js"></script>
+<script src="site-search.js"></script>
+<script src="ai-notes.js"></script>
+</body>
+</html>

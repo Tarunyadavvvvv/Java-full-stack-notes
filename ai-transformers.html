@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Inside a transformer — Java developer notes</title>
+<link rel="stylesheet" href="ai-notes.css">
+</head>
+<body>
+<noscript><style>.reveal{opacity:1 !important;transform:none !important;}</style></noscript>
+
+<header class="topnav">
+  <div class="topnav__inner">
+    <a class="wordmark" href="ai-roadmap.html#transformers"><span class="wordmark__mark">AI</span>Transformers</a>
+    <div class="site-search" id="siteSearch">
+      <div class="site-search__box">
+        <svg class="site-search__icon" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="m21 21-4.3-4.3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <input type="text" class="site-search__input" id="siteSearchInput" placeholder="Search any topic or question…" autocomplete="off" aria-label="Search notes" aria-expanded="false" aria-controls="siteSearchResults">
+        <span class="site-search__kbd">/</span>
+      </div>
+      <div class="site-search__results" id="siteSearchResults"></div>
+    </div>
+    <nav class="navlinks">
+      <a class="navlink" href="ai-roadmap.html#transformers">← AI path</a>
+      <div class="contents" id="contents">
+        <button class="contents-btn" id="contentsBtn" aria-expanded="false" aria-controls="contentsPanel">
+          Contents
+          <svg viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="contents-panel" id="contentsPanel">
+<div class="contents-col">
+  <a class="contents-link" href="#input"><span class="code">01</span>From tokens to embeddings</a>
+  <a class="contents-link" href="#attention"><span class="code">02</span>How attention mixes information</a>
+  <a class="contents-link" href="#tokens"><span class="code">03</span>Try a Hugging Face tokenizer</a>
+  <a class="contents-link" href="#lab"><span class="code">04</span>Explain a wrong reference</a>
+  <a class="contents-link" href="#practice"><span class="code">05</span>Interview practice</a>
+</div>
+        </div>
+      </div>
+    </nav>
+  </div>
+</header>
+<section class="site-hero reveal">
+  <span class="eyebrow-chip"><span class="n">★</span> Inside a language model · Stop 09</span>
+  <h1>Inside <em>a transformer.</em></h1>
+  <p class="lede">Read “I put my card in the reader. It was declined.” You probably connected “it” to the card. How can a program use earlier words to update the meaning of a later one?</p>
+  <div class="site-stats"><div class="stat"><div class="n">5</div><div class="l">Chapters</div></div>
+<div class="stat"><div class="n">4</div><div class="l">Practice questions</div></div>
+<div class="stat"><div class="n">09 / 30</div><div class="l">AI path</div></div></div>
+</section>
+<main class="shell">
+<section id="input">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">01</span> Inside a language model</span>
+    <h2>From tokens to embeddings</h2>
+    <p class="lede">A tokenizer breaks text into pieces called tokens. A piece might be a whole word, a part of a word or punctuation. Each piece has an ID in a vocabulary.</p>
+  </div>
+<div class="code-window reveal">
+  <div class="code-window__bar"><span class="d"></span><span class="d"></span><span class="d"></span><span class="fname">Illustration · invented IDs</span></div>
+  <pre><code>"card declined"  -&gt;  ["card", " declined"]  -&gt;  [42, 81]
+42  -&gt;  [0.6, 0.2, -0.1]
+81  -&gt;  [0.1, 0.7,  0.4]</code></pre>
+</div>
+<p>IDs are lookup keys. ID 81 has no special closeness to 82. Each ID selects a learned list of numbers, its embedding. The short lists above stand in for much longer ones. Their dimensions need not have human-readable names.</p>
+<p>Order matters. “Dog bites man” and “Man bites dog” use the same words. Transformers add information about position to the calculation so the model can tell which came first.</p>
+</section>
+
+<section id="attention">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">02</span> Inside a language model</span>
+    <h2>How attention mixes information</h2>
+    <p class="lede">Imagine looking up “it”. Each position produces three lists of numbers. Call them a query, key and value. Think of the query as what this position seeks, the key as what another position offers and the value as what it can pass along.</p>
+  </div>
+<div class="panel diagram-panel reveal">
+  <div class="soft-flow">
+    <div class="soft-node"><b>Compare</b><span>Query with keys</span></div>
+    <svg class="soft-arrow" viewBox="0 0 44 24"><path d="M2 12h34m0 0-8-7m8 7-8 7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="soft-node is-accent"><b>Weight</b><span>Shares add to 1</span></div>
+    <svg class="soft-arrow" viewBox="0 0 44 24"><path d="M2 12h34m0 0-8-7m8 7-8 7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="soft-node"><b>Mix</b><span>Combine values</span></div>
+  </div>
+  <p class="diagram-cap">This small illustration uses only two earlier tokens and one attention head.</p>
+</div>
+<p>Multiply matching entries of the query and key and add the products. That is a dot product. A query [1, 0] scores a key [2, 1] as 2 and [0, 1] as 0. A transformer scales scores and uses softmax, a calculation that gives higher scores a larger share while all shares add up to one.</p>
+<p>Suppose the final shares are 0.8 for card and 0.2 for reader. If the values are [1, 0] and [0, 1], the result is [0.8, 0.2]. The numbers are illustrative. A single attention weight cannot prove what caused the final answer.</p>
+<p>Several heads do this in parallel with different learned comparisons. A feed-forward network transforms the mixed result. A residual connection adds earlier information back. Stacking these blocks lets each position use richer context.</p>
+</section>
+
+<section id="tokens">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">03</span> Inside a language model</span>
+    <h2>Try a Hugging Face tokenizer</h2>
+    <p class="lede">Hugging Face Transformers provides a way to load the tokenizer that belongs to a model. This optional example downloads tokenizer files on the first run. Use public example text.</p>
+  </div>
+<div class="code-window reveal">
+  <div class="code-window__bar"><span class="d"></span><span class="d"></span><span class="d"></span><span class="fname">PowerShell</span></div>
+  <pre><code>.\.venv\Scripts\python.exe -m pip install transformers</code></pre>
+</div>
+<div class="code-window reveal">
+  <div class="code-window__bar"><span class="d"></span><span class="d"></span><span class="d"></span><span class="fname">pieces.py</span></div>
+  <pre><code>from transformers import AutoTokenizer
+tok = AutoTokenizer.from_pretrained("gpt2")
+for phrase in ["card", " card", "card declined", "ORD-309"]:
+    ids = tok.encode(phrase, add_special_tokens=False)
+    print(phrase, ids, len(ids), tok.decode(ids))</code></pre>
+</div>
+<p>Compare the first two rows. The leading space can change the ID. Compare the order number with an ordinary word. Token counts depend on the tokenizer, which is why a word limit is a rough cost estimate.</p>
+<div class="callout callout--tip reveal"><div class="callout__icon" aria-hidden="true">✦</div><div class="callout__body"><b class="h">Why hide future words?</b><p>When learning the next token, the answer is already in the training sentence. A causal mask stops a position from reading later tokens. Otherwise it could peek at the answer during training.</p></div></div>
+</section>
+
+<section id="lab">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">04</span> Inside a language model</span>
+    <h2>Explain a wrong reference</h2>
+    <p class="lede">“The card went into the reader. It needed new batteries.” Which earlier word do you expect a reader to choose? Could a single left-to-right step at “it” already see “batteries”?</p>
+  </div>
+<details class="accordion"><summary><span class="accordion__chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>Check your answer</summary><div class="accordion__body"><p>Reader makes more sense after seeing the entire sentence. In a causal model the position of “it” cannot see that later clue. When the model answers a question after the sentence, the answer position can attend to all of it.</p></div></details>
+</section>
+
+<section id="practice">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">05</span> Interview room</span>
+    <h2>Interview practice</h2>
+    <p class="lede">Answer out loud first. Explain your choice, one way it can fail and how you would check it.</p>
+  </div>
+<details class="iq-item reveal" id="iq-interview-01">
+  <summary><span class="iq-num">01</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--internals">Basics</span><span class="iq-q">What is the difference between an ID and an embedding?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>An ID selects a row. The embedding is the numerical content of that row. A later hidden representation also includes information from context.</p></div>
+</details>
+<details class="iq-item reveal" id="iq-interview-02">
+  <summary><span class="iq-num">02</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--tradeoff">Design</span><span class="iq-q">Why use more than one attention head?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>Several learned comparisons can operate in parallel. This gives the model room to combine different relationships, though heads have no guaranteed human-readable job.</p></div>
+</details>
+<details class="iq-item reveal" id="iq-interview-03">
+  <summary><span class="iq-num">03</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--trap">Cost</span><span class="iq-q">Why can doubling the prompt be expensive?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>In standard full self-attention every position can compare with many positions. Doubling the length gives roughly four times as many pair comparisons during prompt processing. Total runtime also depends on other layers and hardware.</p></div>
+</details>
+<details class="iq-item reveal" id="iq-interview-04">
+  <summary><span class="iq-num">04</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--scenario">Limits</span><span class="iq-q">Can attention tell us the current refund policy?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>It can connect tokens in the available text. I would retrieve the approved current policy, check permissions and verify the answer against the actual passage.</p></div>
+</details>
+</section>
+<p class="diagram-cap">Further reading · <a href="https://arxiv.org/abs/1706.03762">Transformer paper</a> · <a href="https://huggingface.co/docs/transformers/en/main_classes/tokenizer">Hugging Face tokenizers</a></p>
+<nav class="lesson-nav" aria-label="Lesson navigation"><a href="ai-networks.html">← Neural networks</a><a href="ai-generation.html">Next · Generating an answer →</a></nav>
+</main>
+<footer class="site-foot">Inside a transformer · <a href="ai-roadmap.html#transformers">Back to the AI path</a></footer>
+<script src="search-index.js"></script>
+<script src="aws-search-index.js"></script>
+<script src="site-search.js"></script>
+<script src="ai-notes.js"></script>
+</body>
+</html>

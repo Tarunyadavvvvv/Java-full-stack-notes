@@ -261,11 +261,43 @@ noscript .reveal{opacity:1;}
 
 <section class="hero">
   <h1>AI for <em>Java developers</em></h1>
-  <p class="sub">Follow one support ticket from a Java method to a Spring Boot assistant. Each stop includes a worked example, a practice task and interview questions.</p>
+  <p class="sub">Start with a support ticket and a few numbers. Follow 30 lessons from your first prediction to an AI service on AWS. Try each exercise before opening the answer.</p>
   <p class="sub"><a href="ai-foundations.html">Start learning</a> &nbsp; · &nbsp; <a href="ai-capstone.html#practice">Try the mock interview</a></p>
+  <details class="revision">
+    <summary>Jump to a phase or project</summary>
+    <nav aria-label="Study phases and projects">
+      <a href="#basics">01 · Start from zero</a>
+      <a href="#python">02 · Python and data</a>
+      <a href="#training">03 · Machine learning</a>
+      <a href="#networks">04 · Inside a language model</a>
+      <a href="#java">05 · Build with models</a>
+      <a href="#rag">06 · Search and evidence</a>
+      <a href="#agents">07 · Tools and agents</a>
+      <a href="#bedrock">08 · AI on AWS</a>
+      <a href="#operations">09 · Production and interviews</a>
+      <a href="ai-predict.html">Project 1 · Prediction API</a>
+      <a href="ai-documents.html">Project 2 · Document assistant</a>
+      <a href="ai-support.html">Project 3 · Support agent</a>
+      <a href="ai-aws-project.html">Project 4 · AWS assistant</a>
+    </nav>
+  </details>
   <details class="revision">
     <summary>Interview revision by topic</summary>
     <nav aria-label="Interview revision">
+      <a href="ai-learning.html#types">Choosing a learning method</a>
+      <a href="ai-data.html#clean">Missing data</a>
+      <a href="ai-training.html#fit">Overfitting and regularization</a>
+      <a href="ai-trees.html#boost">Random forests vs. XGBoost</a>
+      <a href="ai-networks.html#gradient">Backpropagation</a>
+      <a href="ai-generation.html#sample">Temperature, top-k and top-p</a>
+      <a href="ai-tuning.html#adapters">LoRA and QLoRA</a>
+      <a href="ai-vectors.html#graph">HNSW and recall</a>
+      <a href="ai-retrieval.html#hybrid">Hybrid search and reranking</a>
+      <a href="ai-workflows.html#pause">Human approval and recovery</a>
+      <a href="ai-mcp.html#roles">MCP clients and servers</a>
+      <a href="ai-bedrock.html#pick">Bedrock vs. SageMaker</a>
+      <a href="ai-hosting.html#batch">GPU capacity and batching</a>
+      <a href="ai-operations.html#drift">Model drift and rollback</a>
       <a href="ai-foundations.html#metrics">Precision, recall and thresholds</a>
       <a href="ai-foundations.html#llm">Tokens and attention</a>
       <a href="ai-spring-boot.html#deadlines">Timeouts, retries and streaming</a>
@@ -290,13 +322,34 @@ noscript .reveal{opacity:1;}
 </div>
 
 <noscript><ol><li><a href="ai-foundations.html">AI from zero</a></li>
+<li><a href="ai-learning.html">How machines learn</a></li>
+<li><a href="ai-python.html">Python for Java developers</a></li>
+<li><a href="ai-data.html">Working with data</a></li>
+<li><a href="ai-training.html">Training and testing</a></li>
+<li><a href="ai-trees.html">Trees and ensembles</a></li>
+<li><a href="ai-predict.html">Project 1 · Prediction API</a></li>
+<li><a href="ai-networks.html">Neural networks</a></li>
+<li><a href="ai-transformers.html">Inside a transformer</a></li>
+<li><a href="ai-generation.html">Generating an answer</a></li>
 <li><a href="ai-spring-boot.html">First Spring Boot service</a></li>
 <li><a href="ai-prompts.html">Prompts and conversation</a></li>
-<li><a href="ai-rag.html">Retrieval and RAG</a></li>
-<li><a href="ai-evaluation.html">Testing AI quality</a></li>
-<li><a href="ai-agents.html">Tools and agents</a></li>
-<li><a href="ai-production.html">Security and operations</a></li>
+<li><a href="ai-frameworks.html">Choosing an AI library</a></li>
+<li><a href="ai-tuning.html">Fine-tuning and LoRA</a></li>
 <li><a href="ai-advanced.html">Beyond text chat</a></li>
+<li><a href="ai-rag.html">Retrieval and RAG</a></li>
+<li><a href="ai-vectors.html">Vector search and HNSW</a></li>
+<li><a href="ai-retrieval.html">Improving retrieval</a></li>
+<li><a href="ai-evaluation.html">Testing AI quality</a></li>
+<li><a href="ai-documents.html">Project 2 · Document assistant</a></li>
+<li><a href="ai-agents.html">Tools and agents</a></li>
+<li><a href="ai-workflows.html">Workflows with LangGraph</a></li>
+<li><a href="ai-mcp.html">Connecting tools with MCP</a></li>
+<li><a href="ai-support.html">Project 3 · Support agent</a></li>
+<li><a href="ai-bedrock.html">Amazon Bedrock</a></li>
+<li><a href="ai-hosting.html">SageMaker and GPUs</a></li>
+<li><a href="ai-aws-project.html">Project 4 · AWS assistant</a></li>
+<li><a href="ai-operations.html">MLOps and LLMOps</a></li>
+<li><a href="ai-production.html">Security and operations</a></li>
 <li><a href="ai-capstone.html">Capstone and interviews</a></li></ol></noscript>
 
 <footer class="site-foot">The Trailhead — a front door for the study notes.</footer>
@@ -338,8 +391,8 @@ var ICONS = {
 
 var ROADMAP = [
   {
-    "name": "Foundations",
-    "blurb": "Start with how models learn, then connect one to Spring Boot.",
+    "name": "Start from zero",
+    "blurb": "Learn what a model does and work through the numbers by hand.",
     "items": [
       {
         "id": "basics",
@@ -349,6 +402,102 @@ var ROADMAP = [
         "status": "live",
         "href": "ai-foundations.html"
       },
+      {
+        "id": "learning",
+        "title": "How machines learn",
+        "desc": "Choose between labels, groups and rewards. Predict a wait time by hand.",
+        "icon": "sprout",
+        "status": "live",
+        "href": "ai-learning.html"
+      }
+    ]
+  },
+  {
+    "name": "Python and data",
+    "blurb": "Translate familiar Java ideas into Python and clean your first table.",
+    "items": [
+      {
+        "id": "python",
+        "title": "Python for Java developers",
+        "desc": "Read a ticket, write a function and run your first Python file.",
+        "icon": "api",
+        "status": "live",
+        "href": "ai-python.html"
+      },
+      {
+        "id": "data",
+        "title": "Working with data",
+        "desc": "Explore a table in Jupyter with NumPy and pandas. Spot missing values.",
+        "icon": "db",
+        "status": "live",
+        "href": "ai-data.html"
+      }
+    ]
+  },
+  {
+    "name": "Machine learning",
+    "blurb": "Build a prediction, test it on unseen cases and serve it through an API.",
+    "items": [
+      {
+        "id": "training",
+        "title": "Training and testing",
+        "desc": "Choose features, prevent leaks and recognise overfitting.",
+        "icon": "gauge",
+        "status": "live",
+        "href": "ai-training.html"
+      },
+      {
+        "id": "trees",
+        "title": "Trees and ensembles",
+        "desc": "Compare a decision tree, a random forest and XGBoost.",
+        "icon": "tree",
+        "status": "live",
+        "href": "ai-trees.html"
+      },
+      {
+        "id": "predict",
+        "title": "Project 1 · Prediction API",
+        "desc": "Train a small classifier with scikit-learn and call it through FastAPI.",
+        "icon": "api",
+        "status": "live",
+        "href": "ai-predict.html"
+      }
+    ]
+  },
+  {
+    "name": "Inside a language model",
+    "blurb": "Follow one prediction from a single weight to a complete sentence.",
+    "items": [
+      {
+        "id": "networks",
+        "title": "Neural networks",
+        "desc": "Adjust a weight by hand, then let PyTorch calculate the gradient.",
+        "icon": "network",
+        "status": "live",
+        "href": "ai-networks.html"
+      },
+      {
+        "id": "transformers",
+        "title": "Inside a transformer",
+        "desc": "Trace tokens, positions and attention through one short sentence.",
+        "icon": "layers",
+        "status": "live",
+        "href": "ai-transformers.html"
+      },
+      {
+        "id": "generation",
+        "title": "Generating an answer",
+        "desc": "Try temperature, top-k and top-p. Learn why long chats slow down.",
+        "icon": "gauge",
+        "status": "live",
+        "href": "ai-generation.html"
+      }
+    ]
+  },
+  {
+    "name": "Build with models",
+    "blurb": "Make your first Java call and decide when a different model would help.",
+    "items": [
       {
         "id": "java",
         "title": "First Spring Boot service",
@@ -364,12 +513,36 @@ var ROADMAP = [
         "icon": "api",
         "status": "live",
         "href": "ai-prompts.html"
+      },
+      {
+        "id": "frameworks",
+        "title": "Choosing an AI library",
+        "desc": "Compare Spring AI, LangChain4j and Python LangChain with the same task.",
+        "icon": "api",
+        "status": "live",
+        "href": "ai-frameworks.html"
+      },
+      {
+        "id": "tuning",
+        "title": "Fine-tuning and LoRA",
+        "desc": "Teach a response pattern, test it and estimate memory needs.",
+        "icon": "chip",
+        "status": "live",
+        "href": "ai-tuning.html"
+      },
+      {
+        "id": "advanced",
+        "title": "Beyond text chat",
+        "desc": "Choose a model, weigh fine-tuning and read a receipt safely.",
+        "icon": "layers",
+        "status": "live",
+        "href": "ai-advanced.html"
       }
     ]
   },
   {
-    "name": "Retrieval and agents",
-    "blurb": "Give the assistant evidence, measure its answers and let it use tools.",
+    "name": "Search and evidence",
+    "blurb": "Help a reader find the right policy and check that each answer has support.",
     "items": [
       {
         "id": "rag",
@@ -380,6 +553,22 @@ var ROADMAP = [
         "href": "ai-rag.html"
       },
       {
+        "id": "vectors",
+        "title": "Vector search and HNSW",
+        "desc": "Measure distance by hand and compare fast search with an exact scan.",
+        "icon": "network",
+        "status": "live",
+        "href": "ai-vectors.html"
+      },
+      {
+        "id": "retrieval",
+        "title": "Improving retrieval",
+        "desc": "Combine keywords and meaning, rerank results and debug missing evidence.",
+        "icon": "layers",
+        "status": "live",
+        "href": "ai-retrieval.html"
+      },
+      {
         "id": "eval",
         "title": "Testing AI quality",
         "desc": "Compare two versions and trace failures to retrieval or generation.",
@@ -388,19 +577,95 @@ var ROADMAP = [
         "href": "ai-evaluation.html"
       },
       {
+        "id": "documents",
+        "title": "Project 2 · Document assistant",
+        "desc": "Build a local policy search with citations and separate customer data.",
+        "icon": "db",
+        "status": "live",
+        "href": "ai-documents.html"
+      }
+    ]
+  },
+  {
+    "name": "Tools and agents",
+    "blurb": "Connect an assistant to a backend and handle actions that need approval.",
+    "items": [
+      {
         "id": "agents",
         "title": "Tools and agents",
         "desc": "Choose a workflow or an agent. Prevent duplicate actions.",
         "icon": "network",
         "status": "live",
         "href": "ai-agents.html"
+      },
+      {
+        "id": "workflows",
+        "title": "Workflows with LangGraph",
+        "desc": "Pause for review, recover after a restart and compare one agent with many.",
+        "icon": "network",
+        "status": "live",
+        "href": "ai-workflows.html"
+      },
+      {
+        "id": "mcp",
+        "title": "Connecting tools with MCP",
+        "desc": "Trace a tool request across a host, a client and a server.",
+        "icon": "api",
+        "status": "live",
+        "href": "ai-mcp.html"
+      },
+      {
+        "id": "support",
+        "title": "Project 3 · Support agent",
+        "desc": "Build a local approval flow and test a repeated request.",
+        "icon": "tree",
+        "status": "live",
+        "href": "ai-support.html"
       }
     ]
   },
   {
-    "name": "Production AI",
-    "blurb": "Deploy the service and put your design to the test.",
+    "name": "AI on AWS",
+    "blurb": "Choose a managed service, plan a deployment and test a document pipeline.",
     "items": [
+      {
+        "id": "bedrock",
+        "title": "Amazon Bedrock",
+        "desc": "Connect a model, a knowledge base and a tool to a Java service.",
+        "icon": "cloud",
+        "status": "live",
+        "href": "ai-bedrock.html"
+      },
+      {
+        "id": "hosting",
+        "title": "SageMaker and GPUs",
+        "desc": "Choose how to serve a model and measure whether it can handle the load.",
+        "icon": "chip",
+        "status": "live",
+        "href": "ai-hosting.html"
+      },
+      {
+        "id": "aws-project",
+        "title": "Project 4 · AWS assistant",
+        "desc": "Plan and test a policy assistant with S3, Lambda, Step Functions and OpenSearch.",
+        "icon": "cloud",
+        "status": "live",
+        "href": "ai-aws-project.html"
+      }
+    ]
+  },
+  {
+    "name": "Production and interviews",
+    "blurb": "Release a change safely, investigate an incident and defend your design.",
+    "items": [
+      {
+        "id": "operations",
+        "title": "MLOps and LLMOps",
+        "desc": "Track versions, test changes, spot drift and roll back a release.",
+        "icon": "gauge",
+        "status": "live",
+        "href": "ai-operations.html"
+      },
       {
         "id": "production",
         "title": "Security and operations",
@@ -408,14 +673,6 @@ var ROADMAP = [
         "icon": "cloud",
         "status": "live",
         "href": "ai-production.html"
-      },
-      {
-        "id": "advanced",
-        "title": "Beyond text chat",
-        "desc": "Choose a model, weigh fine-tuning and read a receipt safely.",
-        "icon": "layers",
-        "status": "live",
-        "href": "ai-advanced.html"
       },
       {
         "id": "finish",

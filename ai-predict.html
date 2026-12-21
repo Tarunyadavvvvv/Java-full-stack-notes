@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Project 1 · Prediction API — Java developer notes</title>
+<link rel="stylesheet" href="ai-notes.css">
+</head>
+<body>
+<noscript><style>.reveal{opacity:1 !important;transform:none !important;}</style></noscript>
+
+<header class="topnav">
+  <div class="topnav__inner">
+    <a class="wordmark" href="ai-roadmap.html#predict"><span class="wordmark__mark">AI</span>Prediction API</a>
+    <div class="site-search" id="siteSearch">
+      <div class="site-search__box">
+        <svg class="site-search__icon" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="m21 21-4.3-4.3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <input type="text" class="site-search__input" id="siteSearchInput" placeholder="Search any topic or question…" autocomplete="off" aria-label="Search notes" aria-expanded="false" aria-controls="siteSearchResults">
+        <span class="site-search__kbd">/</span>
+      </div>
+      <div class="site-search__results" id="siteSearchResults"></div>
+    </div>
+    <nav class="navlinks">
+      <a class="navlink" href="ai-roadmap.html#predict">← AI path</a>
+      <div class="contents" id="contents">
+        <button class="contents-btn" id="contentsBtn" aria-expanded="false" aria-controls="contentsPanel">
+          Contents
+          <svg viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="contents-panel" id="contentsPanel">
+<div class="contents-col">
+  <a class="contents-link" href="#plan"><span class="code">01</span>Know the input and output</a>
+  <a class="contents-link" href="#train"><span class="code">02</span>Train with scikit-learn</a>
+  <a class="contents-link" href="#serve"><span class="code">03</span>Serve predictions with FastAPI</a>
+  <a class="contents-link" href="#lab"><span class="code">04</span>Test the boundary</a>
+  <a class="contents-link" href="#practice"><span class="code">05</span>Interview practice</a>
+</div>
+        </div>
+      </div>
+    </nav>
+  </div>
+</header>
+<section class="site-hero reveal">
+  <span class="eyebrow-chip"><span class="n">★</span> Machine learning · Stop 07</span>
+  <h1>Project 1 · <em>Prediction API</em></h1>
+  <p class="lede">Build a tiny service that predicts a flower species from four measurements. The labels come with scikit-learn. Once you can explain this whole request, repeat it with ticket data.</p>
+  <div class="site-stats"><div class="stat"><div class="n">5</div><div class="l">Chapters</div></div>
+<div class="stat"><div class="n">4</div><div class="l">Practice questions</div></div>
+<div class="stat"><div class="n">07 / 30</div><div class="l">AI path</div></div></div>
+</section>
+<main class="shell">
+<section id="plan">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">01</span> Machine learning</span>
+    <h2>Know the input and output</h2>
+    <p class="lede">Iris is a dataset of 150 flowers. A petal is part of the flower. A sepal is the outer part that protects the bud. Each row contains their lengths and widths in centimetres and a known species.</p>
+  </div>
+<div class="panel diagram-panel reveal">
+  <div class="soft-flow">
+    <div class="soft-node"><b>Request</b><span>4 measurements</span></div>
+    <svg class="soft-arrow" viewBox="0 0 44 24"><path d="M2 12h34m0 0-8-7m8 7-8 7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="soft-node is-accent"><b>Classifier</b><span>Small tree</span></div>
+    <svg class="soft-arrow" viewBox="0 0 44 24"><path d="M2 12h34m0 0-8-7m8 7-8 7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="soft-node"><b>Response</b><span>Species and version</span></div>
+  </div>
+  <p class="diagram-cap">The caller supplies measurements. The training file supplies the correct species for old cases.</p>
+</div>
+<p>Use the Python environment you created earlier. Install the libraries once. FastAPI receives HTTP requests, Pydantic checks their fields, and Uvicorn runs the local web server.</p>
+<div class="code-window reveal">
+  <div class="code-window__bar"><span class="d"></span><span class="d"></span><span class="d"></span><span class="fname">PowerShell</span></div>
+  <pre><code>.\.venv\Scripts\python.exe -m pip install scikit-learn fastapi uvicorn</code></pre>
+</div>
+<p>Create a file named flowers.py. Put both Python blocks below in that file in order. The example trains on startup to keep the exercise small.</p>
+</section>
+
+<section id="train">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">02</span> Machine learning</span>
+    <h2>Train with scikit-learn</h2>
+    <p class="lede">A feature matrix called X holds four numbers per row. The matching answer in y is a number that identifies one of three species.</p>
+  </div>
+<div class="code-window reveal">
+  <div class="code-window__bar"><span class="d"></span><span class="d"></span><span class="d"></span><span class="fname">flowers.py · part 1</span></div>
+  <pre><code>from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeClassifier
+
+iris = load_iris()
+X, y = iris.data, iris.target
+train_x, test_x, train_y, test_y = train_test_split(
+    X, y, test_size=0.2, stratify=y, random_state=7
+)
+model = DecisionTreeClassifier(max_depth=3, random_state=7)
+model.fit(train_x, train_y)
+guesses = model.predict(test_x)
+print("Correct out of 30:", int((guesses == test_y).sum()))</code></pre>
+</div>
+<p>Stratify keeps each species represented in both groups. The seed 7 makes this split repeatable. The tree can ask up to three questions along a path. fit learns the splits. predict returns one guess per unseen row. Count the correct guesses. A model always guessing one species gets 10 of these 30 right.</p>
+<p>In one run of this example, the tree got 29 out of 30 correct. That means one flower was misclassified. To see the actual errors in your run, print <code>test_y[guesses != test_y]</code> and <code>guesses[guesses != test_y]</code> side by side. The first list holds the true labels and the second holds the predictions.</p>
+<p>Treat the depth as fixed for this exercise. If you want to tune it, compare depths using validation folds inside the 120 examples first. Keep the 30 aside.</p>
+</section>
+
+<section id="serve">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">03</span> Machine learning</span>
+    <h2>Serve predictions with FastAPI</h2>
+    <p class="lede">Name each measurement. A caller can now send fields in any order. The server builds the row in exactly the order used for training.</p>
+  </div>
+<div class="code-window reveal">
+  <div class="code-window__bar"><span class="d"></span><span class="d"></span><span class="d"></span><span class="fname">flowers.py · part 2</span></div>
+  <pre><code>from fastapi import FastAPI
+from pydantic import BaseModel, Field
+
+app = FastAPI()
+
+class Flower(BaseModel):
+    sepal_length: float = Field(gt=0, allow_inf_nan=False)
+    sepal_width: float = Field(gt=0, allow_inf_nan=False)
+    petal_length: float = Field(gt=0, allow_inf_nan=False)
+    petal_width: float = Field(gt=0, allow_inf_nan=False)
+
+@app.post("/predict")
+def predict(f: Flower):
+    row = [f.sepal_length, f.sepal_width,
+           f.petal_length, f.petal_width]
+    label = int(model.predict([row])[0])
+    return {"species": str(iris.target_names[label]),
+            "model": "iris-tree-v1"}</code></pre>
+</div>
+<div class="code-window reveal">
+  <div class="code-window__bar"><span class="d"></span><span class="d"></span><span class="d"></span><span class="fname">PowerShell</span></div>
+  <pre><code>.\.venv\Scripts\python.exe -m uvicorn flowers:app</code></pre>
+</div>
+<p>Open <code>http://127.0.0.1:8000/docs</code> in your browser. Expand POST /predict, choose Try it out, replace the body and press Execute. Stop the server with Ctrl+C when you finish.</p>
+<div class="code-window reveal">
+  <div class="code-window__bar"><span class="d"></span><span class="d"></span><span class="d"></span><span class="fname">Request body</span></div>
+  <pre><code>{"sepal_length": 5.1, "sepal_width": 3.5,
+ "petal_length": 1.4, "petal_width": 0.2}</code></pre>
+</div>
+<p>Expect setosa and the model version. Save the request, response and number correct in a README. To explain the result, record a few errors by species. Keep a separate check for the API rejecting a bad request.</p>
+</section>
+
+<section id="lab">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">04</span> Machine learning</span>
+    <h2>Test the boundary</h2>
+    <p class="lede">Send a negative width, omit a field and then multiply every number by ten. Which mistakes can the API catch?</p>
+  </div>
+<p>For a second version, replace flowers with labelled historical tickets. Choose a time split, remove information learned after arrival and report missed delays. Without real ticket data, label any invented results as a simulation.</p>
+<details class="accordion"><summary><span class="accordion__chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>Check your answer</summary><div class="accordion__body"><p>The first two should return HTTP 422 for invalid input. Millimetres passed as centimetres can still pass the positive-number checks. Document units, check sensible ranges with an expert and track unexpected inputs.</p></div></details>
+</section>
+
+<section id="practice">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">05</span> Interview room</span>
+    <h2>Interview practice</h2>
+    <p class="lede">Answer out loud first. Explain your choice, one way it can fail and how you would check it.</p>
+  </div>
+<details class="iq-item reveal" id="iq-interview-01">
+  <summary><span class="iq-num">01</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--internals">Architecture</span><span class="iq-q">Would you retrain whenever the service starts?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>For this small lab it is convenient. In production I would train separately, test and version the model together with its feature order and load a trusted approved version at startup.</p></div>
+</details>
+<details class="iq-item reveal" id="iq-interview-02">
+  <summary><span class="iq-num">02</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--tradeoff">Integration</span><span class="iq-q">How should Spring Boot call this endpoint?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>Send the named fields with an HTTP client, set a deadline and validate the response. Keep a known sample as a contract test. On failure show that the prediction is unavailable.</p></div>
+</details>
+<details class="iq-item reveal" id="iq-interview-03">
+  <summary><span class="iq-num">03</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--trap">Trap</span><span class="iq-q">All 30 predictions are right. Is the system ready?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>That would be evidence on one small sample. I would test new measurement sources, bad units, rare cases, throughput and failures. Accuracy alone cannot answer those questions.</p></div>
+</details>
+<details class="iq-item reveal" id="iq-interview-04">
+  <summary><span class="iq-num">04</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--scenario">Portfolio</span><span class="iq-q">What would you demonstrate in an interview?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>Run one valid and one invalid request. Show the baseline and actual test count, then trace a row from JSON to the four numbers and back to a species. Explain one limitation.</p></div>
+</details>
+</section>
+<p class="diagram-cap">Further reading · <a href="https://scikit-learn.org/stable/modules/generated/sklearn.datasets.load_iris.html">Iris dataset</a> · <a href="https://fastapi.tiangolo.com/tutorial/body/">FastAPI request bodies</a></p>
+<nav class="lesson-nav" aria-label="Lesson navigation"><a href="ai-trees.html">← Trees and ensembles</a><a href="ai-networks.html">Next · Neural networks →</a></nav>
+</main>
+<footer class="site-foot">Project 1 · Prediction API · <a href="ai-roadmap.html#predict">Back to the AI path</a></footer>
+<script src="search-index.js"></script>
+<script src="aws-search-index.js"></script>
+<script src="site-search.js"></script>
+<script src="ai-notes.js"></script>
+</body>
+</html>

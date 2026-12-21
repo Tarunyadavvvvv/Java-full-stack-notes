@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Training and testing — Java developer notes</title>
+<link rel="stylesheet" href="ai-notes.css">
+</head>
+<body>
+<noscript><style>.reveal{opacity:1 !important;transform:none !important;}</style></noscript>
+
+<header class="topnav">
+  <div class="topnav__inner">
+    <a class="wordmark" href="ai-roadmap.html#training"><span class="wordmark__mark">AI</span>Training</a>
+    <div class="site-search" id="siteSearch">
+      <div class="site-search__box">
+        <svg class="site-search__icon" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="m21 21-4.3-4.3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <input type="text" class="site-search__input" id="siteSearchInput" placeholder="Search any topic or question…" autocomplete="off" aria-label="Search notes" aria-expanded="false" aria-controls="siteSearchResults">
+        <span class="site-search__kbd">/</span>
+      </div>
+      <div class="site-search__results" id="siteSearchResults"></div>
+    </div>
+    <nav class="navlinks">
+      <a class="navlink" href="ai-roadmap.html#training">← AI path</a>
+      <div class="contents" id="contents">
+        <button class="contents-btn" id="contentsBtn" aria-expanded="false" aria-controls="contentsPanel">
+          Contents
+          <svg viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="contents-panel" id="contentsPanel">
+<div class="contents-col">
+  <a class="contents-link" href="#features"><span class="code">01</span>Choose features without leakage</a>
+  <a class="contents-link" href="#split"><span class="code">02</span>Split training and test data</a>
+  <a class="contents-link" href="#fit"><span class="code">03</span>Spot overfitting and underfitting</a>
+  <a class="contents-link" href="#lab"><span class="code">04</span>Repair a great-looking score</a>
+  <a class="contents-link" href="#practice"><span class="code">05</span>Interview practice</a>
+</div>
+        </div>
+      </div>
+    </nav>
+  </div>
+</header>
+<section class="site-hero reveal">
+  <span class="eyebrow-chip"><span class="n">★</span> Machine learning · Stop 05</span>
+  <h1>Training <em>and testing.</em></h1>
+  <p class="lede">Your model predicts tomorrow’s late tickets almost perfectly. A colleague finds that you gave it the closing time. Learn to spot this mistake before launch.</p>
+  <div class="site-stats"><div class="stat"><div class="n">5</div><div class="l">Chapters</div></div>
+<div class="stat"><div class="n">4</div><div class="l">Practice questions</div></div>
+<div class="stat"><div class="n">05 / 30</div><div class="l">AI path</div></div></div>
+</section>
+<main class="shell">
+<section id="features">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">01</span> Machine learning</span>
+    <h2>Choose features without leakage</h2>
+    <p class="lede">A ticket opens at 9 am. Predict whether the first human reply will take more than 30 minutes. Build one row using only information available at 9 am.</p>
+  </div>
+<div class="tbl-wrap reveal"><table>
+<thead><tr><th>Candidate input</th><th>Keep it?</th><th>Reason</th></tr></thead>
+<tbody>
+<tr><td>Queue length at 9 am</td><td>Yes</td><td>Visible when we predict</td></tr>
+<tr><td>Hour and weekday</td><td>Try it</td><td>Staffing changes over time</td></tr>
+<tr><td>Final waiting time</td><td>No</td><td>Gives away the answer</td></tr>
+<tr><td>Number of replies by noon</td><td>No</td><td>Comes from the future</td></tr>
+<tr><td>Customer email</td><td>Avoid</td><td>Private and may encourage memorisation</td></tr>
+</tbody></table></div>
+<p>Turning raw facts into useful inputs is <strong>feature engineering</strong>. From a timestamp you can create an “outside staffed hours” flag. For a queue name, make separate yes or no columns such as is_web and is_app. Calling the queues 1 and 2 could accidentally suggest one is twice the other.</p>
+<p>Using a clue that would be unavailable in a real request is data leakage. Even a historical average leaks if it includes tomorrow’s records.</p>
+</section>
+
+<section id="split">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">02</span> Machine learning</span>
+    <h2>Split training and test data</h2>
+    <p class="lede">Imagine 1,000 tickets ordered by arrival time. The test should feel like a future day.</p>
+  </div>
+<div class="panel diagram-panel reveal">
+  <div class="soft-flow">
+    <div class="soft-node"><b>Train</b><span>First 700</span></div>
+    <svg class="soft-arrow" viewBox="0 0 44 24"><path d="M2 12h34m0 0-8-7m8 7-8 7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="soft-node is-accent"><b>Validate</b><span>Next 150</span></div>
+    <svg class="soft-arrow" viewBox="0 0 44 24"><path d="M2 12h34m0 0-8-7m8 7-8 7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="soft-node"><b>Test</b><span>Last 150</span></div>
+  </div>
+  <p class="diagram-cap">Use older tickets to fit, later ones to choose settings and the last group for a final check.</p>
+</div>
+<p>Wait until each label is known. A ticket still waiting after five minutes cannot be labelled on time yet. At each cut, use only outcomes known by then. Keep repeated copies of an incident together. If the real goal is new customers, also test on customers absent from training.</p>
+<p>Suppose a feature needs scaling. Subtract its training mean, then divide by its training standard deviation, a measure of spread. If the mean was 10 and the spread was 5, a new value of 20 becomes (20 − 10) ÷ 5 = 2. Save those same two numbers for the API. A scikit-learn pipeline keeps these steps with the model.</p>
+</section>
+
+<section id="fit">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">03</span> Machine learning</span>
+    <h2>Spot overfitting and underfitting</h2>
+    <p class="lede">Use error rates on comparable samples. Lower is better in this table. All numbers are examples.</p>
+  </div>
+<div class="tbl-wrap reveal"><table>
+<thead><tr><th>Model</th><th>Training errors</th><th>Validation errors</th><th>What to investigate</th></tr></thead>
+<tbody>
+<tr><td>One fixed answer</td><td>32%</td><td>34%</td><td>Too simple or weak clues</td></tr>
+<tr><td>Small tree</td><td>12%</td><td>15%</td><td>Useful starting point</td></tr>
+<tr><td>Very deep tree</td><td>0%</td><td>27%</td><td>May have memorised training rows</td></tr>
+</tbody></table></div>
+<p><strong>Underfitting</strong> means a model misses useful patterns even in training. <strong>Overfitting</strong> means it learned details that fail to carry over. A gap can also come from a change in the data, such as new opening hours.</p>
+<p>Regularization discourages an overly complicated fit. Limiting tree depth restricts how many questions a tree can ask. For a linear model, an L2 penalty adds a cost for large squared weights. Too much pressure can remove useful patterns. Choose the strength on validation cases.</p>
+<div class="callout callout--tip reveal"><div class="callout__icon" aria-hidden="true">✦</div><div class="callout__body"><b class="h">Make a fair comparison</b><p>Use a baseline, the simplest reasonable answer. If only two out of 100 cases are late, always predicting on time is 98% accurate and catches zero delays. Count misses and false alarms.</p></div></div>
+</section>
+
+<section id="lab">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">04</span> Machine learning</span>
+    <h2>Repair a great-looking score</h2>
+    <p class="lede">You tried 20 settings on the final test and reported the best result. Is that a fair estimate? What if you have too few examples for a big validation set?</p>
+  </div>
+<details class="accordion"><summary><span class="accordion__chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>Check your answer</summary><div class="accordion__body"><p>The test has become part of your choices. Reserve fresh cases for the final estimate. For independent rows, rotate which training slice serves as validation. This is cross-validation. For time data, repeatedly train on the past and validate on the next period.</p></div></details>
+</section>
+
+<section id="practice">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">05</span> Interview room</span>
+    <h2>Interview practice</h2>
+    <p class="lede">Answer out loud first. Explain your choice, one way it can fail and how you would check it.</p>
+  </div>
+<details class="iq-item reveal" id="iq-interview-01">
+  <summary><span class="iq-num">01</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--internals">Leakage</span><span class="iq-q">Why split before calculating averages?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>Even without labels, a future distribution can change the replacement values learned today. I fit cleaning steps only on training data and reuse them unchanged.</p></div>
+</details>
+<details class="iq-item reveal" id="iq-interview-02">
+  <summary><span class="iq-num">02</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--tradeoff">Diagnosis</span><span class="iq-q">Training and validation are both poor. Should we add more data?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>I first check labels, feature availability and a simple baseline. A model with no useful clues may need a better feature or more flexibility.</p></div>
+</details>
+<details class="iq-item reveal" id="iq-interview-03">
+  <summary><span class="iq-num">03</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--trap">Trade-off</span><span class="iq-q">Why might a less accurate model be a better choice?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>It may miss fewer costly incidents at an acceptable review volume. I compare both at the operating threshold and include latency and maintenance costs.</p></div>
+</details>
+<details class="iq-item reveal" id="iq-interview-04">
+  <summary><span class="iq-num">04</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--scenario">Production</span><span class="iq-q">An offline model works but the API fails. What is your first check?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>Replay the same example through both paths. Compare feature order, units, missing values, pre-processing version, model version and the final threshold.</p></div>
+</details>
+</section>
+<p class="diagram-cap">Further reading · <a href="https://scikit-learn.org/stable/common_pitfalls.html">scikit-learn pitfalls</a></p>
+<nav class="lesson-nav" aria-label="Lesson navigation"><a href="ai-data.html">← Working with data</a><a href="ai-trees.html">Next · Trees and ensembles →</a></nav>
+</main>
+<footer class="site-foot">Training and testing · <a href="ai-roadmap.html#training">Back to the AI path</a></footer>
+<script src="search-index.js"></script>
+<script src="aws-search-index.js"></script>
+<script src="site-search.js"></script>
+<script src="ai-notes.js"></script>
+</body>
+</html>

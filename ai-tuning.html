@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Fine-tuning and LoRA — Java developer notes</title>
+<link rel="stylesheet" href="ai-notes.css">
+</head>
+<body>
+<noscript><style>.reveal{opacity:1 !important;transform:none !important;}</style></noscript>
+
+<header class="topnav">
+  <div class="topnav__inner">
+    <a class="wordmark" href="ai-roadmap.html#tuning"><span class="wordmark__mark">AI</span>Fine-tuning</a>
+    <div class="site-search" id="siteSearch">
+      <div class="site-search__box">
+        <svg class="site-search__icon" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="m21 21-4.3-4.3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <input type="text" class="site-search__input" id="siteSearchInput" placeholder="Search any topic or question…" autocomplete="off" aria-label="Search notes" aria-expanded="false" aria-controls="siteSearchResults">
+        <span class="site-search__kbd">/</span>
+      </div>
+      <div class="site-search__results" id="siteSearchResults"></div>
+    </div>
+    <nav class="navlinks">
+      <a class="navlink" href="ai-roadmap.html#tuning">← AI path</a>
+      <div class="contents" id="contents">
+        <button class="contents-btn" id="contentsBtn" aria-expanded="false" aria-controls="contentsPanel">
+          Contents
+          <svg viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="contents-panel" id="contentsPanel">
+<div class="contents-col">
+  <a class="contents-link" href="#diagnose"><span class="code">01</span>Choose the smallest useful experiment</a>
+  <a class="contents-link" href="#examples"><span class="code">02</span>Make an answer key</a>
+  <a class="contents-link" href="#adapters"><span class="code">03</span>LoRA, QLoRA and quantization</a>
+  <a class="contents-link" href="#lab"><span class="code">04</span>Read the test report</a>
+  <a class="contents-link" href="#practice"><span class="code">05</span>Interview practice</a>
+</div>
+        </div>
+      </div>
+    </nav>
+  </div>
+</header>
+<section class="site-hero reveal">
+  <span class="eyebrow-chip"><span class="n">★</span> Build with models · Stop 14</span>
+  <h1>Fine-tuning <em>and LoRA.</em></h1>
+  <p class="lede">A support team wants a consistent handover note. Sometimes the model omits the next step. Should you train it again? First find out exactly what went wrong.</p>
+  <div class="site-stats"><div class="stat"><div class="n">5</div><div class="l">Chapters</div></div>
+<div class="stat"><div class="n">4</div><div class="l">Practice questions</div></div>
+<div class="stat"><div class="n">14 / 30</div><div class="l">AI path</div></div></div>
+</section>
+<main class="shell">
+<section id="diagnose">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">01</span> Build with models</span>
+    <h2>Choose the smallest useful experiment</h2>
+    <p class="lede">Fine-tuning means starting with a trained model and adjusting its behaviour with more examples. First separate a missing fact from an unwanted response pattern.</p>
+  </div>
+<div class="tbl-wrap reveal"><table>
+<thead><tr><th>What went wrong?</th><th>First experiment</th><th>How to check it</th></tr></thead>
+<tbody>
+<tr><td>Old refund period</td><td>Retrieve the current policy</td><td>Check the cited version</td></tr>
+<tr><td>Wrong order status</td><td>Query the order service</td><td>Compare to its record</td></tr>
+<tr><td>Missing field</td><td>Schema and validation</td><td>Count missing fields</td></tr>
+<tr><td>Wrong writing style</td><td>Show example handovers</td><td>Ask reviewers to compare</td></tr>
+<tr><td>Same style mistakes remain</td><td>Try supervised fine-tuning</td><td>Compare on unseen tickets</td></tr>
+</tbody></table></div>
+<p>Try a few examples in the prompt first. This is called few-shot prompting. It changes what the model sees in this request. Fine-tuning changes learned numbers that will be used on later requests. Training creates an extra version to maintain and retest.</p>
+</section>
+
+<section id="examples">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">02</span> Build with models</span>
+    <h2>Make an answer key</h2>
+    <p class="lede">Write one high-quality answer for each example. Define what the model should do if a fact is missing.</p>
+  </div>
+<div class="code-window reveal">
+  <div class="code-window__bar"><span class="d"></span><span class="d"></span><span class="d"></span><span class="fname">One invented training pair</span></div>
+  <pre><code>Input
+Customer reports two charges. No order ID provided.
+
+Expected handover
+Issue: Possible duplicate payment
+Evidence: Customer report only
+Next step: Request the order ID</code></pre>
+</div>
+<p>Use a consistent format. Include ambiguous cases and examples where no action is appropriate. Remove private details and use only data approved for training. Keep every message about one incident in the same split. Otherwise the test may repeat a training answer.</p>
+<p>Count both format and facts. A handover can contain all three fields and still claim the charge was verified. Always compare with the cheapest prompt that met the original requirement.</p>
+</section>
+
+<section id="adapters">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">03</span> Build with models</span>
+    <h2>LoRA, QLoRA and quantization</h2>
+    <p class="lede">Full fine-tuning updates the model’s weights. LoRA, or low-rank adaptation, keeps the original weights fixed and learns a smaller adjustment called an adapter.</p>
+  </div>
+<p>Imagine a table of 1,000 rows and 1,000 columns. Updating the whole table means learning one million numbers. For a rank of 8, learn two smaller tables, 1,000 × 8 and 8 × 1,000. Together they contain 16,000 trainable numbers. Multiplying them represents an adjustment to the big table.</p>
+<div class="panel diagram-panel reveal">
+  <div class="soft-flow">
+    <div class="soft-node"><b>Base model</b><span>Keep frozen</span></div>
+    <svg class="soft-arrow" viewBox="0 0 44 24"><path d="M2 12h34m0 0-8-7m8 7-8 7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="soft-node is-accent"><b>Adapter</b><span>Learn a change</span></div>
+    <svg class="soft-arrow" viewBox="0 0 44 24"><path d="M2 12h34m0 0-8-7m8 7-8 7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="soft-node"><b>Combined output</b><span>Test both together</span></div>
+  </div>
+  <p class="diagram-cap">The example counts one layer. Other layers and training data also consume memory.</p>
+</div>
+<p><strong>Quantization</strong> stores numbers using fewer bits, with some loss of precision. For a billion weights, 16 bits each is about 2 GB of raw weights. Four bits each is about 0.5 GB before overhead. QLoRA combines a frozen, typically 4-bit base with trainable adapters. Extra memory is needed for training, intermediate results and metadata.</p>
+<div class="callout callout--tip reveal"><div class="callout__icon" aria-hidden="true">✦</div><div class="callout__body"><b class="h">Check the exact combination</b><p>Record the base model, tokenizer, adapter and quantization settings together. Changing just the base can change what a previously tested adapter does.</p></div></div>
+</section>
+
+<section id="lab">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">04</span> Build with models</span>
+    <h2>Read the test report</h2>
+    <p class="lede">On 100 unseen cases the original got 88 formats right and invented one fact. The adapter got 98 formats right and invented five facts. Would you release it?</p>
+  </div>
+<details class="accordion"><summary><span class="accordion__chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>Check your answer</summary><div class="accordion__body"><p>If invented facts are a release blocker, hold it. Inspect the five errors, compare with constrained output and test again with fresh examples. A better format score cannot justify unsupported claims by itself.</p></div></details>
+</section>
+
+<section id="practice">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">05</span> Interview room</span>
+    <h2>Interview practice</h2>
+    <p class="lede">Answer out loud first. Explain your choice, one way it can fail and how you would check it.</p>
+  </div>
+<details class="iq-item reveal" id="iq-interview-01">
+  <summary><span class="iq-num">01</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--internals">Decision</span><span class="iq-q">Why avoid fine-tuning for daily policy updates?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>Policies can change faster than training and rollout. Retrieval can return a versioned current passage and make it possible to check the source.</p></div>
+</details>
+<details class="iq-item reveal" id="iq-interview-02">
+  <summary><span class="iq-num">02</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--tradeoff">Internals</span><span class="iq-q">Does LoRA replace the base model?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>The base still provides the original computation. A small learned adjustment changes the output of selected layers. At serving time use a compatible base and adapter or a tested merged version.</p></div>
+</details>
+<details class="iq-item reveal" id="iq-interview-03">
+  <summary><span class="iq-num">03</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--trap">Memory</span><span class="iq-q">Will a 4-bit model always need a quarter of the GPU memory?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>Only the raw weight estimate scales that simply from 16 bits. Other buffers, attention caches, metadata and the serving system still use memory.</p></div>
+</details>
+<details class="iq-item reveal" id="iq-interview-04">
+  <summary><span class="iq-num">04</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--scenario">Diagnosis</span><span class="iq-q">What if a fine-tuned model performs worse for a small language group?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>Break down evaluation by language, check training coverage and label quality, keep the previous version available and test targeted data improvements before release.</p></div>
+</details>
+</section>
+<p class="diagram-cap">Further reading · <a href="https://huggingface.co/docs/transformers/en/quantization/bitsandbytes">Quantization and QLoRA</a> · <a href="https://huggingface.co/docs/peft/en/developer_guides/lora">LoRA adapters</a></p>
+<nav class="lesson-nav" aria-label="Lesson navigation"><a href="ai-frameworks.html">← Choosing an AI library</a><a href="ai-advanced.html">Next · Beyond text chat →</a></nav>
+</main>
+<footer class="site-foot">Fine-tuning and LoRA · <a href="ai-roadmap.html#tuning">Back to the AI path</a></footer>
+<script src="search-index.js"></script>
+<script src="aws-search-index.js"></script>
+<script src="site-search.js"></script>
+<script src="ai-notes.js"></script>
+</body>
+</html>

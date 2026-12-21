@@ -43,20 +43,21 @@
   </div>
 </header>
 <section class="site-hero reveal">
-  <span class="eyebrow-chip"><span class="n">★</span> Production AI · Stop 07</span>
+  <span class="eyebrow-chip"><span class="n">★</span> Production and interviews · Stop 29</span>
   <h1>Security and <em>operations.</em></h1>
   <p class="lede">It is Monday morning. Drafts are slow, the model bill has doubled and a support agent sees a policy belonging to another store. Which problem comes first?</p>
   <div class="site-stats"><div class="stat"><div class="n">5</div><div class="l">Chapters</div></div>
 <div class="stat"><div class="n">4</div><div class="l">Practice questions</div></div>
-<div class="stat"><div class="n">07 / 09</div><div class="l">AI path</div></div></div>
+<div class="stat"><div class="n">29 / 30</div><div class="l">AI path</div></div></div>
 </section>
 <main class="shell">
 <section id="privacy">
   <div class="chapter-hero reveal">
-    <span class="eyebrow-chip"><span class="n">01</span> Production AI</span>
+    <span class="eyebrow-chip"><span class="n">01</span> Production and interviews</span>
     <h2>Contain the privacy incident</h2>
     <p class="lede">Disable the affected answer path and keep manual support available. Restrict access to incident evidence. Follow the team’s incident process to assess who could see what.</p>
   </div>
+<div class="callout callout--tip reveal"><div class="callout__icon" aria-hidden="true">✦</div><div class="callout__body"><b class="h">Two terms in the incident report</b><p>Here a tenant means one shop sharing the service with others. A cache stores an earlier result so the system can reuse it. If the cache key ignores the shop, a fast answer could belong to someone else.</p></div></div>
 <p>Trace one affected request using its request ID. Which tenant did authentication establish? Which document IDs passed retrieval? Was an old result served by a cache? Were those same IDs authorized when the answer was displayed? Fix the failing boundary and repeat the request as two users with different permissions.</p>
 <div class="tbl-wrap reveal"><table>
 <thead><tr><th>Boundary</th><th>Failure</th><th>Control</th></tr></thead>
@@ -71,7 +72,7 @@
 
 <section id="latency">
   <div class="chapter-hero reveal">
-    <span class="eyebrow-chip"><span class="n">02</span> Production AI</span>
+    <span class="eyebrow-chip"><span class="n">02</span> Production and interviews</span>
     <h2>Find the slow step</h2>
     <p class="lede">A single average hides which customers waited and where the time went.</p>
   </div>
@@ -86,13 +87,14 @@ Output checks             100 ms
 Total                   3,100 ms</code></pre>
 </div>
 <p>The first model token appears 1.7 seconds after arrival. If the UI must verify the whole draft before display, the customer still waits 3.1 seconds. Investigate the 900 ms queue separately from generation. Limit concurrent calls, cap queue length and shed optional drafts when saturated.</p>
+<p><strong>Rate limiting</strong> caps how often a caller can start work. A limit of ten starts per second still allows many unfinished calls if each takes several seconds. A concurrency limit caps the number in progress. Use both when one busy shop could slow everyone else down. If the service is full, return a retry time or offer a manual draft. Add a small random delay to retries so all clients do not try again together.</p>
 <p>If ten requests arrive each second and each occupies a model slot for two seconds on average, steady demand is about 20 concurrent slots. With only ten slots, work piles up. Measure burst traffic and tail latency before choosing a limit. Track the 95th percentile across complete requests. Adding separate stage percentiles gives an unreliable estimate.</p>
 <div class="callout callout--warn reveal"><div class="callout__icon" aria-hidden="true">!</div><div class="callout__body"><b class="h">When a model gets slow</b><p>Set an end-to-end deadline. Prefer a short verified status from the order service over a delayed explanation. If that lookup also fails, report that the status is unknown and offer manual help.</p></div></div>
 </section>
 
 <section id="cost">
   <div class="chapter-hero reveal">
-    <span class="eyebrow-chip"><span class="n">03</span> Production AI</span>
+    <span class="eyebrow-chip"><span class="n">03</span> Production and interviews</span>
     <h2>Which cache is safe?</h2>
     <p class="lede">A common question can have different answers for different people. Cache only when you know what makes an answer reusable.</p>
   </div>
@@ -103,13 +105,14 @@ Total                   3,100 ms</code></pre>
 <tr><td>Retrieval result</td><td>Tenant, authorization scope, query and index version</td><td>Permissions can change. Recheck access on every hit.</td></tr>
 <tr><td>Personal refund status</td><td>Prefer a fresh authorized lookup</td><td>A shared or stale answer exposes private information or delays an update.</td></tr>
 </tbody></table></div>
+<p><strong>Semantic caching</strong> reuses an earlier reply when a new question seems similar in meaning. “Can I return an unopened item?” and “Can I return an opened item?” may look very close. One word changes the answer. Start with public, stable questions only. Match the policy version and scope, verify any important differences and skip reuse when unsure. Test pairs where one word changes the decision.</p>
 <p>Use imaginary rates of 2 units per million input tokens and 8 per million output tokens. A call with 2,000 input and 250 output tokens costs 0.004 + 0.002 = 0.006 units. Ten thousand calls cost 60 units. If 20% make one identical retry, the total becomes 72. Include retries, retrieval and review costs when comparing designs.</p>
 <p>Track spend per successfully resolved ticket. A smaller model that doubles manual review may cost more overall. Test shorter prompts, fewer irrelevant passages and reasonable output limits before reducing answer quality.</p>
 </section>
 
 <section id="lab">
   <div class="chapter-hero reveal">
-    <span class="eyebrow-chip"><span class="n">04</span> Production AI</span>
+    <span class="eyebrow-chip"><span class="n">04</span> Production and interviews</span>
     <h2>Plan a safe rollout</h2>
     <p class="lede">A candidate model halves average cost but sometimes invents delivery dates.</p>
   </div>
@@ -140,7 +143,7 @@ Total                   3,100 ms</code></pre>
 </details>
 </section>
 <p class="diagram-cap">Further reading · <a href="https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html">OWASP prompt injection prevention</a></p>
-<nav class="lesson-nav" aria-label="Lesson navigation"><a href="ai-agents.html">← Tools and agents</a><a href="ai-advanced.html">Next · Beyond text chat →</a></nav>
+<nav class="lesson-nav" aria-label="Lesson navigation"><a href="ai-operations.html">← MLOps and LLMOps</a><a href="ai-capstone.html">Next · Capstone and interviews →</a></nav>
 </main>
 <footer class="site-foot">Security and operations · <a href="ai-roadmap.html#production">Back to the AI path</a></footer>
 <script src="search-index.js"></script>

@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>MLOps and LLMOps — Java developer notes</title>
+<link rel="stylesheet" href="ai-notes.css">
+</head>
+<body>
+<noscript><style>.reveal{opacity:1 !important;transform:none !important;}</style></noscript>
+
+<header class="topnav">
+  <div class="topnav__inner">
+    <a class="wordmark" href="ai-roadmap.html#operations"><span class="wordmark__mark">AI</span>AI releases</a>
+    <div class="site-search" id="siteSearch">
+      <div class="site-search__box">
+        <svg class="site-search__icon" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="m21 21-4.3-4.3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <input type="text" class="site-search__input" id="siteSearchInput" placeholder="Search any topic or question…" autocomplete="off" aria-label="Search notes" aria-expanded="false" aria-controls="siteSearchResults">
+        <span class="site-search__kbd">/</span>
+      </div>
+      <div class="site-search__results" id="siteSearchResults"></div>
+    </div>
+    <nav class="navlinks">
+      <a class="navlink" href="ai-roadmap.html#operations">← AI path</a>
+      <div class="contents" id="contents">
+        <button class="contents-btn" id="contentsBtn" aria-expanded="false" aria-controls="contentsPanel">
+          Contents
+          <svg viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="contents-panel" id="contentsPanel">
+<div class="contents-col">
+  <a class="contents-link" href="#versions"><span class="code">01</span>Write down what you shipped</a>
+  <a class="contents-link" href="#release"><span class="code">02</span>Shadow tests and canary releases</a>
+  <a class="contents-link" href="#drift"><span class="code">03</span>Detect drift after launch</a>
+  <a class="contents-link" href="#lab"><span class="code">04</span>Roll back the right pieces</a>
+  <a class="contents-link" href="#practice"><span class="code">05</span>Interview practice</a>
+</div>
+        </div>
+      </div>
+    </nav>
+  </div>
+</header>
+<section class="site-hero reveal">
+  <span class="eyebrow-chip"><span class="n">★</span> Production and interviews · Stop 28</span>
+  <h1>MLOps <em>and LLMOps.</em></h1>
+  <p class="lede">Tuesday’s release made replies shorter. By Wednesday, support staff were correcting more policy mistakes. The model name is unchanged. What else should you compare?</p>
+  <div class="site-stats"><div class="stat"><div class="n">5</div><div class="l">Chapters</div></div>
+<div class="stat"><div class="n">4</div><div class="l">Practice questions</div></div>
+<div class="stat"><div class="n">28 / 30</div><div class="l">AI path</div></div></div>
+</section>
+<main class="shell">
+<section id="versions">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">01</span> Production and interviews</span>
+    <h2>Write down what you shipped</h2>
+    <p class="lede">MLOps is the work of testing, releasing and looking after a machine learning system. LLMOps applies that work to language models, where changing a prompt or a search index can also change an answer.</p>
+  </div>
+<div class="tbl-wrap reveal"><table>
+<thead><tr><th>Part</th><th>Release A</th><th>Release B</th></tr></thead>
+<tbody>
+<tr><td>Model and tokenizer</td><td>M1 and T1</td><td>M1 and T1</td></tr>
+<tr><td>Prompt</td><td>P4</td><td>P5</td></tr>
+<tr><td>Index and embedding model</td><td>I7 and E2</td><td>I8 and E2</td></tr>
+<tr><td>Maximum output</td><td>180 tokens</td><td>80 tokens</td></tr>
+<tr><td>Checks and tool definitions</td><td>V3</td><td>V3</td></tr>
+</tbody></table></div>
+<p>A release manifest is a record of the pieces that belong together. For a prediction service include the data snapshot, feature code, training settings and saved model. For a chat service also include the prompt, index, retrieval filters, generation settings and tool contracts.</p>
+<p>Replay the same synthetic ticket on A and B. If B retrieved the wrong version, inspect I8. If both saw the correct source and only B stopped halfway, check the output limit. Change one factor at a time so that a useful result tells you something.</p>
+</section>
+
+<section id="release">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">02</span> Production and interviews</span>
+    <h2>Shadow tests and canary releases</h2>
+    <p class="lede">A deployment pipeline is a repeatable series of checks. Save the candidate, run tests, compare against the current release, then decide how many users should see it.</p>
+  </div>
+<div class="panel diagram-panel reveal">
+  <div class="soft-flow">
+    <div class="soft-node"><b>Offline</b><span>Known examples</span></div>
+    <svg class="soft-arrow" viewBox="0 0 44 24"><path d="M2 12h34m0 0-8-7m8 7-8 7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="soft-node is-accent"><b>Shadow</b><span>Compare silently</span></div>
+    <svg class="soft-arrow" viewBox="0 0 44 24"><path d="M2 12h34m0 0-8-7m8 7-8 7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="soft-node"><b>Canary</b><span>Small live group</span></div>
+  </div>
+  <p class="diagram-cap">In shadow mode a copy of an eligible request goes to the candidate. Suppress real actions and keep only the approved response visible.</p>
+</div>
+<p>Start with a fixed set that includes a normal request, a missing fact, another customer’s order, a stale rule, a timeout and an attempted duplicate action. Compare factual support, missed escalations and time per answer. Keep sensitive data out of test fixtures.</p>
+<div class="tbl-wrap reveal"><table>
+<thead><tr><th>Illustrative result on 100 cases</th><th>A</th><th>B</th></tr></thead>
+<tbody>
+<tr><td>Correct supported replies</td><td>91</td><td>96</td></tr>
+<tr><td>Wrong customer disclosures</td><td>0</td><td>1</td></tr>
+<tr><td>95th percentile latency</td><td>2.3 seconds</td><td>1.8 seconds</td></tr>
+</tbody></table></div>
+<p>Hold B. Investigate the disclosure even though average quality improved. After the repair, repeat the full suite and test access boundaries with more cases. Zero failures in a small test set cannot prove a system safe.</p>
+<p>During a canary compare the candidate to similar traffic on the current release. Decide stop conditions before rollout. Keep a switch that disables generation independently of the ticket service.</p>
+</section>
+
+<section id="drift">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">03</span> Production and interviews</span>
+    <h2>Detect drift after launch</h2>
+    <p class="lede">Data drift means the inputs changed. Concept drift means the relationship between an input and the right answer changed. A drop in a dashboard alone cannot tell you which happened.</p>
+  </div>
+<div class="tbl-wrap reveal"><table>
+<thead><tr><th>Observation</th><th>Possible reason</th><th>Check</th></tr></thead>
+<tbody>
+<tr><td>More messages in a new language</td><td>Input mix changed</td><td>Compare error rates by language</td></tr>
+<tr><td>Same queue now has a longer wait</td><td>Fewer staff per shift</td><td>Compare actual waits at each queue size</td></tr>
+<tr><td>Recorded waits suddenly look 60 times larger</td><td>Seconds replaced minutes</td><td>Check contract and raw values</td></tr>
+</tbody></table></div>
+<p>Labels can arrive late. Today you might see more escalations. Next week you can compare predictions with actual outcomes. Track both signals. A pipeline bug needs a repair. A lasting shift may justify a new training run.</p>
+<div class="code-window reveal">
+  <div class="code-window__bar"><span class="d"></span><span class="d"></span><span class="d"></span><span class="fname">One synthetic trace · related events share a request ID</span></div>
+  <pre><code>request=r8 release=B tenant_group=test
+retrieve=140ms index=I8 sources=R2
+generate=950ms input_tokens=760 output_tokens=80 stop=limit
+validate=8ms result=missing_exception fallback=manual</code></pre>
+</div>
+<p>Observability means you can explain what happened from measurements, events and traces. A metric counts how often this happens. A trace connects the steps of one request. This trace suggests truncation. Replay with limit 180 and check for the missing exception before blaming retrieval. Avoid logging raw messages and personal identifiers.</p>
+</section>
+
+<section id="lab">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">04</span> Production and interviews</span>
+    <h2>Roll back the right pieces</h2>
+    <p class="lede">A new embedding model went live while the search index still contains old embeddings. Quality fell immediately. Is retraining the chat model your first move?</p>
+  </div>
+<p>Practise writing an incident report with the symptom, affected users, first safe action, evidence, fix and a test that prevents the same failure.</p>
+<details class="accordion"><summary><span class="accordion__chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>Check your answer</summary><div class="accordion__body"><p>Switch query embeddings and the index back to a compatible pair, respecting current access rules. Confirm recovery with known queries. Rebuild the candidate index separately and add a compatibility check to deployment.</p></div></details>
+</section>
+
+<section id="practice">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">05</span> Interview room</span>
+    <h2>Interview practice</h2>
+    <p class="lede">Answer out loud first. Explain your choice, one way it can fail and how you would check it.</p>
+  </div>
+<details class="iq-item reveal" id="iq-interview-01">
+  <summary><span class="iq-num">01</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--internals">Definitions</span><span class="iq-q">How is an AI release different from a normal service release?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>The application binary is only one part. Data, learned weights, prompt and retrieved documents can change behaviour. I version them and run examples that check both software rules and answer quality.</p></div>
+</details>
+<details class="iq-item reveal" id="iq-interview-02">
+  <summary><span class="iq-num">02</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--tradeoff">Monitoring</span><span class="iq-q">Should you retrain whenever input distributions change?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>First I check whether data collection broke, whether the change is expected and whether outcomes got worse. Retraining on corrupt inputs can spread the problem.</p></div>
+</details>
+<details class="iq-item reveal" id="iq-interview-03">
+  <summary><span class="iq-num">03</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--trap">Release</span><span class="iq-q">When would you use shadow traffic instead of a canary?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>When I need realistic latency and output comparisons before showing any new response. I restrict data sharing and suppress writes. A canary then tests user impact on a small group.</p></div>
+</details>
+<details class="iq-item reveal" id="iq-interview-04">
+  <summary><span class="iq-num">04</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--scenario">Failure</span><span class="iq-q">Why can reverting the application build fail to restore quality?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>The prompt, feature code or index may live outside the build. I use a tested release manifest, restore compatible versions and reapply current access and deletion rules.</p></div>
+</details>
+</section>
+<p class="diagram-cap">Further reading · <a href="https://docs.aws.amazon.com/sagemaker/latest/dg/model-monitor.html">SageMaker Model Monitor</a> · <a href="https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html">Prompt injection prevention</a></p>
+<nav class="lesson-nav" aria-label="Lesson navigation"><a href="ai-aws-project.html">← Project 4 · AWS assistant</a><a href="ai-production.html">Next · Security and operations →</a></nav>
+</main>
+<footer class="site-foot">MLOps and LLMOps · <a href="ai-roadmap.html#operations">Back to the AI path</a></footer>
+<script src="search-index.js"></script>
+<script src="aws-search-index.js"></script>
+<script src="site-search.js"></script>
+<script src="ai-notes.js"></script>
+</body>
+</html>

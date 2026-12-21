@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Improving retrieval — Java developer notes</title>
+<link rel="stylesheet" href="ai-notes.css">
+</head>
+<body>
+<noscript><style>.reveal{opacity:1 !important;transform:none !important;}</style></noscript>
+
+<header class="topnav">
+  <div class="topnav__inner">
+    <a class="wordmark" href="ai-roadmap.html#retrieval"><span class="wordmark__mark">AI</span>Retrieval</a>
+    <div class="site-search" id="siteSearch">
+      <div class="site-search__box">
+        <svg class="site-search__icon" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="m21 21-4.3-4.3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <input type="text" class="site-search__input" id="siteSearchInput" placeholder="Search any topic or question…" autocomplete="off" aria-label="Search notes" aria-expanded="false" aria-controls="siteSearchResults">
+        <span class="site-search__kbd">/</span>
+      </div>
+      <div class="site-search__results" id="siteSearchResults"></div>
+    </div>
+    <nav class="navlinks">
+      <a class="navlink" href="ai-roadmap.html#retrieval">← AI path</a>
+      <div class="contents" id="contents">
+        <button class="contents-btn" id="contentsBtn" aria-expanded="false" aria-controls="contentsPanel">
+          Contents
+          <svg viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="contents-panel" id="contentsPanel">
+<div class="contents-col">
+  <a class="contents-link" href="#ingest"><span class="code">01</span>Choose chunk boundaries</a>
+  <a class="contents-link" href="#hybrid"><span class="code">02</span>Hybrid search and reranking</a>
+  <a class="contents-link" href="#debug"><span class="code">03</span>Debug a rewritten query</a>
+  <a class="contents-link" href="#lab"><span class="code">04</span>Trace a dangerous retry</a>
+  <a class="contents-link" href="#practice"><span class="code">05</span>Interview practice</a>
+</div>
+        </div>
+      </div>
+    </nav>
+  </div>
+</header>
+<section class="site-hero reveal">
+  <span class="eyebrow-chip"><span class="n">★</span> Search and evidence · Stop 18</span>
+  <h1>Improving <em>retrieval.</em></h1>
+  <p class="lede">A customer asks “My card failed with E17. Can I try again?” The error code matters. So does the meaning of “try again”. One search method can miss part of the question.</p>
+  <div class="site-stats"><div class="stat"><div class="n">5</div><div class="l">Chapters</div></div>
+<div class="stat"><div class="n">4</div><div class="l">Practice questions</div></div>
+<div class="stat"><div class="n">18 / 30</div><div class="l">AI path</div></div></div>
+</section>
+<main class="shell">
+<section id="ingest">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">01</span> Search and evidence</span>
+    <h2>Choose chunk boundaries</h2>
+    <p class="lede">Ingestion is the work that turns a source file into searchable records. The best place to fix a missing exception may be the way the file was split.</p>
+  </div>
+<div class="code-window reveal">
+  <div class="code-window__bar"><span class="d"></span><span class="d"></span><span class="d"></span><span class="fname">Invented troubleshooting guide</span></div>
+  <pre><code>Payments &gt; E17
+Retry after 10 minutes.
+Exception: If a charge is pending, check its status first.
+
+Payments &gt; E71
+Ask support to review the account.</code></pre>
+</div>
+<p>Keep the heading, instruction and exception together. Cutting at a fixed number of characters can separate them. Splitting at a heading works well here. For long sections use smaller groups of paragraphs with a little overlap. Measure duplicate results because overlap repeats text.</p>
+<div class="panel diagram-panel reveal">
+  <div class="soft-flow">
+    <div class="soft-node"><b>Read</b><span>Extract and split</span></div>
+    <svg class="soft-arrow" viewBox="0 0 44 24"><path d="M2 12h34m0 0-8-7m8 7-8 7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="soft-node is-accent"><b>Enrich</b><span>Source, version, access</span></div>
+    <svg class="soft-arrow" viewBox="0 0 44 24"><path d="M2 12h34m0 0-8-7m8 7-8 7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="soft-node"><b>Publish</b><span>Check and activate</span></div>
+  </div>
+  <p class="diagram-cap">Use stable source and section IDs. Replacing a policy must also retire sections that disappeared.</p>
+</div>
+<p>Keep each chunk connected to its original page. If the passage is too short, retrieve a small chunk and then fetch its parent section after checking access. If a PDF contains only scanned images, extract text first and verify error codes against the image.</p>
+</section>
+
+<section id="hybrid">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">02</span> Search and evidence</span>
+    <h2>Hybrid search and reranking</h2>
+    <p class="lede">Keyword search such as BM25 rewards matched terms, especially rare terms. Vector search compares meaning. Hybrid search combines their candidates within the same permission and version rules.</p>
+  </div>
+<div class="tbl-wrap reveal"><table>
+<thead><tr><th>Passage</th><th>Keyword rank</th><th>Vector rank</th></tr></thead>
+<tbody>
+<tr><td>A · E17 retry rule</td><td>1</td><td>2</td></tr>
+<tr><td>B · General retry advice</td><td>3</td><td>1</td></tr>
+<tr><td>C · E17 release notes</td><td>2</td><td>3</td></tr>
+</tbody></table></div>
+<p>Raw search scores can be on different scales. One way to combine them is reciprocal rank fusion. For each list add 1 ÷ (constant + position). Use 1 as a small teaching constant. A gets 1/2 + 1/3 ≈ 0.83. B gets 1/4 + 1/2 = 0.75. C gets 1/3 + 1/4 ≈ 0.58. A comes first. If a result is absent from one list it gets zero from that list.</p>
+<p>A reranker reads the question and each candidate together to judge which passage best answers the request. You might retrieve 20 candidates, rerank them and send three to the model. It adds delay. A reranker cannot recover an answer missing from all 20.</p>
+</section>
+
+<section id="debug">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">03</span> Search and evidence</span>
+    <h2>Debug a rewritten query</h2>
+    <p class="lede">The customer next asks “What if it is pending?” On its own this could mean almost anything. Query rewriting turns it into a clearer standalone question using earlier approved context.</p>
+  </div>
+<div class="code-window reveal">
+  <div class="code-window__bar"><span class="d"></span><span class="d"></span><span class="d"></span><span class="fname">Preserve the exact code</span></div>
+  <pre><code>Before: What if it is pending?
+After:  For E17, can I retry while the card charge is pending?</code></pre>
+</div>
+<p>Keep the original query for comparison. Preserve codes, dates, negations and product names. Never let a generated rewrite choose a customer account. If the history contains two possible charges, ask which one.</p>
+<div class="tbl-wrap reveal"><table>
+<thead><tr><th>Observation</th><th>Next check</th></tr></thead>
+<tbody>
+<tr><td>No E17 in stored text</td><td>Extraction, OCR and sync</td></tr>
+<tr><td>Stored but absent from candidates</td><td>Filters, query and index</td></tr>
+<tr><td>Present then removed</td><td>Fusion or reranker</td></tr>
+<tr><td>Present in final context but missing from reply</td><td>Prompt, truncation or generation</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="lab">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">04</span> Search and evidence</span>
+    <h2>Trace a dangerous retry</h2>
+    <p class="lede">Search returned “Retry after 10 minutes” and omitted the pending-charge exception. The caller has a pending charge. What should happen now?</p>
+  </div>
+<details class="accordion"><summary><span class="accordion__chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>Check your answer</summary><div class="accordion__body"><p>Avoid recommending another attempt. Retrieve the complete applicable section and check the verified payment status. If evidence remains incomplete route to support. Add a regression case requiring the exception and its citation.</p></div></details>
+</section>
+
+<section id="practice">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">05</span> Interview room</span>
+    <h2>Interview practice</h2>
+    <p class="lede">Answer out loud first. Explain your choice, one way it can fail and how you would check it.</p>
+  </div>
+<details class="iq-item reveal" id="iq-interview-01">
+  <summary><span class="iq-num">01</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--internals">Design</span><span class="iq-q">Why keep keyword search after adding embeddings?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>A product code or version can change the right answer completely. I compare keyword, vector and combined retrieval on both exact identifiers and paraphrases.</p></div>
+</details>
+<details class="iq-item reveal" id="iq-interview-02">
+  <summary><span class="iq-num">02</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--tradeoff">Cost</span><span class="iq-q">When would you skip reranking?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>When the correct evidence already ranks near the top and the extra step misses our latency target. I would measure both approaches on the same questions.</p></div>
+</details>
+<details class="iq-item reveal" id="iq-interview-03">
+  <summary><span class="iq-num">03</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--trap">Failure</span><span class="iq-q">Search got worse after adding overlap. Why?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>Several nearly identical chunks may fill the result list and crowd out an exception. Group by section, reduce overlap and measure coverage of required facts.</p></div>
+</details>
+<details class="iq-item reveal" id="iq-interview-04">
+  <summary><span class="iq-num">04</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--scenario">Interview</span><span class="iq-q">How do you decide chunk size?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>Start with natural document boundaries. Compare several sizes on real questions. Measure missing context, duplicate text, tokens, response time and whether the citation contains the complete rule.</p></div>
+</details>
+</section>
+<p class="diagram-cap">Further reading · <a href="https://docs.opensearch.org/latest/vector-search/ai-search/hybrid-search/index/">OpenSearch hybrid search</a></p>
+<nav class="lesson-nav" aria-label="Lesson navigation"><a href="ai-vectors.html">← Vector search and HNSW</a><a href="ai-evaluation.html">Next · Testing AI quality →</a></nav>
+</main>
+<footer class="site-foot">Improving retrieval · <a href="ai-roadmap.html#retrieval">Back to the AI path</a></footer>
+<script src="search-index.js"></script>
+<script src="aws-search-index.js"></script>
+<script src="site-search.js"></script>
+<script src="ai-notes.js"></script>
+</body>
+</html>

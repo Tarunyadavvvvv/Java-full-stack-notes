@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Workflows with LangGraph — Java developer notes</title>
+<link rel="stylesheet" href="ai-notes.css">
+</head>
+<body>
+<noscript><style>.reveal{opacity:1 !important;transform:none !important;}</style></noscript>
+
+<header class="topnav">
+  <div class="topnav__inner">
+    <a class="wordmark" href="ai-roadmap.html#workflows"><span class="wordmark__mark">AI</span>Workflows</a>
+    <div class="site-search" id="siteSearch">
+      <div class="site-search__box">
+        <svg class="site-search__icon" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="m21 21-4.3-4.3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <input type="text" class="site-search__input" id="siteSearchInput" placeholder="Search any topic or question…" autocomplete="off" aria-label="Search notes" aria-expanded="false" aria-controls="siteSearchResults">
+        <span class="site-search__kbd">/</span>
+      </div>
+      <div class="site-search__results" id="siteSearchResults"></div>
+    </div>
+    <nav class="navlinks">
+      <a class="navlink" href="ai-roadmap.html#workflows">← AI path</a>
+      <div class="contents" id="contents">
+        <button class="contents-btn" id="contentsBtn" aria-expanded="false" aria-controls="contentsPanel">
+          Contents
+          <svg viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="contents-panel" id="contentsPanel">
+<div class="contents-col">
+  <a class="contents-link" href="#state"><span class="code">01</span>Draw the work first</a>
+  <a class="contents-link" href="#pause"><span class="code">02</span>Pause and resume in LangGraph</a>
+  <a class="contents-link" href="#teams"><span class="code">03</span>One agent or several?</a>
+  <a class="contents-link" href="#lab"><span class="code">04</span>Handle a changed draft</a>
+  <a class="contents-link" href="#practice"><span class="code">05</span>Interview practice</a>
+</div>
+        </div>
+      </div>
+    </nav>
+  </div>
+</header>
+<section class="site-hero reveal">
+  <span class="eyebrow-chip"><span class="n">★</span> Tools and agents · Stop 22</span>
+  <h1>Workflows <em>with LangGraph.</em></h1>
+  <p class="lede">A support assistant drafts a response. A person must review it, perhaps tomorrow. How can the program pause without keeping a web request open overnight?</p>
+  <div class="site-stats"><div class="stat"><div class="n">5</div><div class="l">Chapters</div></div>
+<div class="stat"><div class="n">4</div><div class="l">Practice questions</div></div>
+<div class="stat"><div class="n">22 / 30</div><div class="l">AI path</div></div></div>
+</section>
+<main class="shell">
+<section id="state">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">01</span> Tools and agents</span>
+    <h2>Draw the work first</h2>
+    <p class="lede">A graph is a drawing of steps and the paths between them. A node is one step. An edge says where to go next. State is the information carried between steps.</p>
+  </div>
+<div class="panel diagram-panel reveal">
+  <div class="soft-flow">
+    <div class="soft-node"><b>Draft</b><span>Create a suggestion</span></div>
+    <svg class="soft-arrow" viewBox="0 0 44 24"><path d="M2 12h34m0 0-8-7m8 7-8 7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="soft-node is-accent"><b>Review</b><span>Wait for a decision</span></div>
+    <svg class="soft-arrow" viewBox="0 0 44 24"><path d="M2 12h34m0 0-8-7m8 7-8 7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="soft-node"><b>Route</b><span>Ready or manual</span></div>
+  </div>
+  <p class="diagram-cap">A reviewer can say no. In this exercise neither path sends a real message.</p>
+</div>
+<p>Use an ordinary method when all work finishes in one short request. A workflow is useful when you need a pause, several branches or a way to recover after a crash. LangGraph is a library for describing that workflow in code.</p>
+<div class="tbl-wrap reveal"><table>
+<thead><tr><th>State field</th><th>Example</th><th>Who controls it?</th></tr></thead>
+<tbody>
+<tr><td>Ticket</td><td>T7</td><td>Authenticated application</td></tr>
+<tr><td>Draft</td><td>Checking your payment</td><td>Model or template</td></tr>
+<tr><td>Decision</td><td>Approved</td><td>Authorised reviewer</td></tr>
+<tr><td>Status</td><td>Ready for staff</td><td>Workflow code</td></tr>
+</tbody></table></div>
+<p>Store only what a later step needs. A saved copy of state is a checkpoint. Store an ID and version of a sensitive document instead of copying the whole document into every checkpoint.</p>
+</section>
+
+<section id="pause">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">02</span> Tools and agents</span>
+    <h2>Pause and resume in LangGraph</h2>
+    <p class="lede">Install langgraph with pip in your practice environment. Save these blocks in review.py in order. This example uses a fixed draft so you can see the workflow without a model.</p>
+  </div>
+<div class="code-window reveal">
+  <div class="code-window__bar"><span class="d"></span><span class="d"></span><span class="d"></span><span class="fname">review.py · part 1</span></div>
+  <pre><code>from typing import TypedDict
+from langgraph.graph import StateGraph, START, END
+from langgraph.checkpoint.memory import InMemorySaver
+from langgraph.types import interrupt, Command
+
+class Review(TypedDict):
+    draft: str
+    status: str
+
+def review(state: Review):
+    decision = interrupt({"draft": state["draft"]})
+    return {"status": "ready" if decision is True else "manual"}
+
+builder = StateGraph(Review)
+builder.add_node("review", review)
+builder.add_edge(START, "review")
+builder.add_edge("review", END)
+graph = builder.compile(checkpointer=InMemorySaver())</code></pre>
+</div>
+<p>TypedDict names the fields. The graph has just one working step. interrupt asks for outside input and pauses. InMemorySaver keeps checkpoints only for the lifetime of this program.</p>
+<div class="code-window reveal">
+  <div class="code-window__bar"><span class="d"></span><span class="d"></span><span class="d"></span><span class="fname">review.py · part 2</span></div>
+  <pre><code>cfg = {"configurable": {"thread_id": "ticket-7-review-1"}}
+first = graph.invoke(
+    {"draft": "We are checking the payment.", "status": "waiting"}, cfg
+)
+print(first["status"])
+last = graph.invoke(Command(resume=True), cfg)
+print(last["status"])</code></pre>
+</div>
+<p>Expect waiting and then ready. Replace True with False and run again to see manual. The second call stands in for an approved reviewer request. In a service, verify who is reviewing and bind their decision to this exact draft version.</p>
+<div class="callout callout--tip reveal"><div class="callout__icon" aria-hidden="true">✦</div><div class="callout__body"><b class="h">What happens after a crash?</b><p>Use a durable checkpoint store when the process can restart. A resumed node starts again from its beginning. Code before interrupt may run twice. Put actions in separate steps and give each action a stable operation ID.</p></div></div>
+</section>
+
+<section id="teams">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">03</span> Tools and agents</span>
+    <h2>One agent or several?</h2>
+    <p class="lede">An agent chooses its next step using a model. A graph can run without any such choice. Our review graph always follows the same path.</p>
+  </div>
+<p>Suppose one agent searches policies and another handles orders. Separate them if they need different permissions or specialised tools. A coordinator combines a policy ID and verified order status. Give it a clear rule for conflicts, such as asking a person to resolve them.</p>
+<p>Every handoff adds delay, cost and a chance to lose context. Start with one workflow. Compare it with specialised agents on the same tricky questions. Limit the number of turns and the total time so two agents cannot keep handing work back to each other.</p>
+</section>
+
+<section id="lab">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">04</span> Tools and agents</span>
+    <h2>Handle a changed draft</h2>
+    <p class="lede">The reviewer approved version 1. While they were reading, another worker saved version 2. What should the workflow do?</p>
+  </div>
+<details class="accordion"><summary><span class="accordion__chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>Check your answer</summary><div class="accordion__body"><p>Compare the approved version to the current version in the same operation that changes the status. If they differ, stop. Show the new draft and request fresh approval. A thread ID helps locate the review but proves no permission.</p></div></details>
+</section>
+
+<section id="practice">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">05</span> Interview room</span>
+    <h2>Interview practice</h2>
+    <p class="lede">Answer out loud first. Explain your choice, one way it can fail and how you would check it.</p>
+  </div>
+<details class="iq-item reveal" id="iq-interview-01">
+  <summary><span class="iq-num">01</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--internals">Design</span><span class="iq-q">Why avoid a long-running HTTP request during review?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>The app can save state, return a review ID and release the connection. A separate authorised request resumes the workflow later.</p></div>
+</details>
+<details class="iq-item reveal" id="iq-interview-02">
+  <summary><span class="iq-num">02</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--tradeoff">Recovery</span><span class="iq-q">The application restarted and the review disappeared. Why?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>This sample uses an in-memory checkpointer. For a real pause I need durable storage, the same thread ID, a retention policy and a test that resumes after a restart.</p></div>
+</details>
+<details class="iq-item reveal" id="iq-interview-03">
+  <summary><span class="iq-num">03</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--trap">Trade-off</span><span class="iq-q">When would two agents make an answer worse?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>If both use the same tools and repeat each other, they add time and can introduce conflicting claims. I would measure completed tasks and cost against one simpler path.</p></div>
+</details>
+<details class="iq-item reveal" id="iq-interview-04">
+  <summary><span class="iq-num">04</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--scenario">Failure</span><span class="iq-q">A review creates two cases. Where do you look?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>I check for writes before interrupt, client retries and worker restarts. I require a stable operation ID and enforce uniqueness where the case is created.</p></div>
+</details>
+</section>
+<p class="diagram-cap">Further reading · <a href="https://docs.langchain.com/oss/python/langgraph/interrupts">LangGraph interrupts</a></p>
+<nav class="lesson-nav" aria-label="Lesson navigation"><a href="ai-agents.html">← Tools and agents</a><a href="ai-mcp.html">Next · Connecting tools with MCP →</a></nav>
+</main>
+<footer class="site-foot">Workflows with LangGraph · <a href="ai-roadmap.html#workflows">Back to the AI path</a></footer>
+<script src="search-index.js"></script>
+<script src="aws-search-index.js"></script>
+<script src="site-search.js"></script>
+<script src="ai-notes.js"></script>
+</body>
+</html>

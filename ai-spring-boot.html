@@ -43,20 +43,21 @@
   </div>
 </header>
 <section class="site-hero reveal">
-  <span class="eyebrow-chip"><span class="n">★</span> Foundations · Stop 02</span>
+  <span class="eyebrow-chip"><span class="n">★</span> Build with models · Stop 11</span>
   <h1>Your first <em>Spring Boot AI service.</em></h1>
   <p class="lede">A customer writes “I was charged twice.” Give the support agent a suggested acknowledgment. If the model is slow, the original ticket must still be available.</p>
   <div class="site-stats"><div class="stat"><div class="n">5</div><div class="l">Chapters</div></div>
 <div class="stat"><div class="n">4</div><div class="l">Practice questions</div></div>
-<div class="stat"><div class="n">02 / 09</div><div class="l">AI path</div></div></div>
+<div class="stat"><div class="n">11 / 30</div><div class="l">AI path</div></div></div>
 </section>
 <main class="shell">
 <section id="boundary">
   <div class="chapter-hero reveal">
-    <span class="eyebrow-chip"><span class="n">01</span> Foundations</span>
+    <span class="eyebrow-chip"><span class="n">01</span> Build with models</span>
     <h2>What belongs in Java?</h2>
     <p class="lede">A draft is optional. Saving a customer’s complaint is essential.</p>
   </div>
+<div class="callout callout--tip reveal"><div class="callout__icon" aria-hidden="true">✦</div><div class="callout__body"><b class="h">Follow the two programs</b><p>Your Spring Boot application accepts the ticket. A separate program called Ollama can run a language model on your computer. The two programs exchange messages over HTTP. If the second program stops, the first should still save the ticket.</p></div></div>
 <div class="panel diagram-panel reveal">
   <div class="soft-flow">
     <div class="soft-node"><b>Ticket API</b><span>Save ticket first</span></div>
@@ -75,7 +76,7 @@
 
 <section id="service">
   <div class="chapter-hero reveal">
-    <span class="eyebrow-chip"><span class="n">02</span> Foundations</span>
+    <span class="eyebrow-chip"><span class="n">02</span> Build with models</span>
     <h2>Make the first HTTP call</h2>
     <p class="lede">This local exercise uses Java 17, Spring Boot 3.5 with Spring Web, and a running Ollama server. Use a text chat model already installed on that server.</p>
   </div>
@@ -153,7 +154,7 @@ public class DraftController {
 
 <section id="deadlines">
   <div class="chapter-hero reveal">
-    <span class="eyebrow-chip"><span class="n">03</span> Foundations</span>
+    <span class="eyebrow-chip"><span class="n">03</span> Build with models</span>
     <h2>How long can the caller wait?</h2>
     <p class="lede">The example gives a local model time to warm up. A live support screen needs its own measured time budget.</p>
   </div>
@@ -173,7 +174,7 @@ public class DraftController {
 
 <section id="lab">
   <div class="chapter-hero reveal">
-    <span class="eyebrow-chip"><span class="n">04</span> Foundations</span>
+    <span class="eyebrow-chip"><span class="n">04</span> Build with models</span>
     <h2>Test the failure path</h2>
     <p class="lede">Keep the endpoint predictable when the model behaves unpredictably.</p>
   </div>
@@ -204,7 +205,7 @@ public class DraftController {
 </details>
 </section>
 <p class="diagram-cap">Further reading · <a href="https://docs.spring.io/spring-framework/reference/integration/rest-clients.html">Spring REST clients</a> · <a href="https://docs.ollama.com/api/chat">Ollama chat API</a> · <a href="https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-ann-async.html">Spring MVC streaming</a></p>
-<nav class="lesson-nav" aria-label="Lesson navigation"><a href="ai-foundations.html">← AI from zero</a><a href="ai-prompts.html">Next · Prompts and conversation →</a></nav>
+<nav class="lesson-nav" aria-label="Lesson navigation"><a href="ai-generation.html">← Generating an answer</a><a href="ai-prompts.html">Next · Prompts and conversation →</a></nav>
 </main>
 <footer class="site-foot">First Spring Boot service · <a href="ai-roadmap.html#java">Back to the AI path</a></footer>
 <script src="search-index.js"></script>

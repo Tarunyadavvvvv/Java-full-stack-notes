@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Amazon Bedrock — Java developer notes</title>
+<link rel="stylesheet" href="ai-notes.css">
+</head>
+<body>
+<noscript><style>.reveal{opacity:1 !important;transform:none !important;}</style></noscript>
+
+<header class="topnav">
+  <div class="topnav__inner">
+    <a class="wordmark" href="ai-roadmap.html#bedrock"><span class="wordmark__mark">AI</span>Bedrock</a>
+    <div class="site-search" id="siteSearch">
+      <div class="site-search__box">
+        <svg class="site-search__icon" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="m21 21-4.3-4.3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <input type="text" class="site-search__input" id="siteSearchInput" placeholder="Search any topic or question…" autocomplete="off" aria-label="Search notes" aria-expanded="false" aria-controls="siteSearchResults">
+        <span class="site-search__kbd">/</span>
+      </div>
+      <div class="site-search__results" id="siteSearchResults"></div>
+    </div>
+    <nav class="navlinks">
+      <a class="navlink" href="ai-roadmap.html#bedrock">← AI path</a>
+      <div class="contents" id="contents">
+        <button class="contents-btn" id="contentsBtn" aria-expanded="false" aria-controls="contentsPanel">
+          Contents
+          <svg viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="contents-panel" id="contentsPanel">
+<div class="contents-col">
+  <a class="contents-link" href="#pick"><span class="code">01</span>Bedrock or SageMaker?</a>
+  <a class="contents-link" href="#call"><span class="code">02</span>Call Converse from Java</a>
+  <a class="contents-link" href="#parts"><span class="code">03</span>Knowledge bases, agents and guardrails</a>
+  <a class="contents-link" href="#lab"><span class="code">04</span>Choose the right repair</a>
+  <a class="contents-link" href="#practice"><span class="code">05</span>Interview practice</a>
+</div>
+        </div>
+      </div>
+    </nav>
+  </div>
+</header>
+<section class="site-hero reveal">
+  <span class="eyebrow-chip"><span class="n">★</span> AI on AWS · Stop 25</span>
+  <h1>A first look at <em>Amazon Bedrock.</em></h1>
+  <p class="lede">Your Spring Boot service needs to summarise a support ticket. You want to send a request to a model without looking after a machine that runs it. Start by deciding what AWS should manage.</p>
+  <div class="site-stats"><div class="stat"><div class="n">5</div><div class="l">Chapters</div></div>
+<div class="stat"><div class="n">4</div><div class="l">Practice questions</div></div>
+<div class="stat"><div class="n">25 / 30</div><div class="l">AI path</div></div></div>
+</section>
+<main class="shell">
+<section id="pick">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">01</span> AI on AWS</span>
+    <h2>Bedrock or SageMaker?</h2>
+    <p class="lede">Inference means running a trained model on new input. A foundation model is a general model trained on a broad collection of examples. An application can use one for many tasks.</p>
+  </div>
+<div class="tbl-wrap reveal"><table>
+<thead><tr><th>Need</th><th>Starting point</th><th>Your main work</th></tr></thead>
+<tbody>
+<tr><td>Summarise text using a supported model</td><td>Amazon Bedrock</td><td>Choose a model, test output, control access</td></tr>
+<tr><td>Run your own prediction model with custom code</td><td>Amazon SageMaker AI</td><td>Package, deploy, scale and monitor it</td></tr>
+<tr><td>Look up a live order</td><td>Existing order API</td><td>Check identity and return the record</td></tr>
+</tbody></table></div>
+<p>These are starting points. Both services offer more than one way to use models. For the flower classifier, ask how you want to host your own code. For a support draft, try a managed model first. Keep eligibility rules in Java.</p>
+<p>An AWS Region is a location where AWS runs services. Check that your intended model and features are available in the chosen Region. An IAM role is the identity your service uses. Give each service only the operations and resources it needs. Avoid storing long-lived credentials in your code.</p>
+</section>
+
+<section id="call">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">02</span> AI on AWS</span>
+    <h2>Call Converse from Java</h2>
+    <p class="lede">For supported chat models, Converse provides a common message format. The following is a request sketch for the AWS SDK for Java 2.x. It assumes a configured BedrockRuntimeClient and an approved model ID.</p>
+  </div>
+<div class="code-window reveal">
+  <div class="code-window__bar"><span class="d"></span><span class="d"></span><span class="d"></span><span class="fname">Java · request inside a service</span></div>
+  <pre><code>var message = Message.builder()
+    .role(ConversationRole.USER)
+    .content(ContentBlock.fromText("My order arrived late."))
+    .build();
+
+var response = client.converse(request -&gt; request
+    .modelId(modelId)
+    .system(SystemContentBlock.fromText("Draft a short acknowledgement."))
+    .messages(message)
+    .inferenceConfig(config -&gt; config.maxTokens(80)));</code></pre>
+</div>
+<p>Read the response stop reason before showing anything. A length limit can leave half a sentence. A tool request needs the appropriate handler. For a plain reply, collect the expected text blocks, check the draft and record usage and duration. Do not assume every block is text.</p>
+<p>The model only receives the messages supplied for the request. For a follow-up, load the permitted conversation on the server and send only the relevant turns. Limit the history so an old discussion cannot consume the whole input budget.</p>
+<div class="callout callout--tip reveal"><div class="callout__icon" aria-hidden="true">✦</div><div class="callout__body"><b class="h">If the call fails</b><p>Check the Region, model identifier, request format and role permissions. For a temporary rate limit, slow the caller and retry only within the remaining deadline. Keep manual replies available.</p></div></div>
+</section>
+
+<section id="parts">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">03</span> AI on AWS</span>
+    <h2>Knowledge bases, agents and guardrails</h2>
+    <p class="lede">A model may sound confident about a policy it has never seen. Three Bedrock features address different needs.</p>
+  </div>
+<div class="tbl-wrap reveal"><table>
+<thead><tr><th>Feature</th><th>What it does</th><th>One limit</th></tr></thead>
+<tbody>
+<tr><td>Knowledge Bases</td><td>Find passages from indexed sources</td><td>A stale source can still be retrieved</td></tr>
+<tr><td>Agents</td><td>Choose steps using configured tools or knowledge</td><td>A proposed action still needs permission</td></tr>
+<tr><td>Guardrails</td><td>Check configured content policies on inputs or outputs</td><td>A content check cannot prove order ownership</td></tr>
+</tbody></table></div>
+<p>Imagine “Where is order A7 and can I return it?” A knowledge base supplies the return policy. An order lookup supplies the delivery date. A Java rule compares the date with the policy. An agent may choose which tools to request through an action group, a named set of related operations. A fixed workflow is easier to test when the steps are always known.</p>
+<p>Use Retrieve to inspect passages yourself. RetrieveAndGenerate combines retrieval with a generated response and can include citations. When investigating a wrong answer, check the retrieved passages separately. Configure guardrails for your use case and test both blocked and permitted examples.</p>
+</section>
+
+<section id="lab">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">04</span> AI on AWS</span>
+    <h2>Choose the right repair</h2>
+    <p class="lede">The assistant says an order is eligible. The cited rule is correct, but the order date was guessed. Would you add a second policy document?</p>
+  </div>
+<details class="accordion"><summary><span class="accordion__chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>Check your answer</summary><div class="accordion__body"><p>The missing fact is the delivery date. Fetch it from the permitted order record. If that fails, explain that eligibility cannot be confirmed. Test missing dates, a boundary date and a different customer’s order.</p></div></details>
+</section>
+
+<section id="practice">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">05</span> Interview room</span>
+    <h2>Interview practice</h2>
+    <p class="lede">Answer out loud first. Explain your choice, one way it can fail and how you would check it.</p>
+  </div>
+<details class="iq-item reveal" id="iq-interview-01">
+  <summary><span class="iq-num">01</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--internals">Decision</span><span class="iq-q">Why choose Bedrock for a draft but a different service for a classifier?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>For a draft I want access to a supported text model. For my own scikit-learn model I need a place to run a specific trained artifact and preprocessing code. I compare hosting effort, latency and cost.</p></div>
+</details>
+<details class="iq-item reveal" id="iq-interview-02">
+  <summary><span class="iq-num">02</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--tradeoff">Architecture</span><span class="iq-q">What does Converse standardise?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>It provides a shared way to send messages to supported models. I still test each model’s optional features, output behaviour, limits and cost.</p></div>
+</details>
+<details class="iq-item reveal" id="iq-interview-03">
+  <summary><span class="iq-num">03</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--trap">Security</span><span class="iq-q">Can a guardrail replace an access check?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>No. A response can be harmless in wording yet contain another user’s details. I enforce access on documents, tools and cached data before disclosure.</p></div>
+</details>
+<details class="iq-item reveal" id="iq-interview-04">
+  <summary><span class="iq-num">04</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--scenario">Debugging</span><span class="iq-q">How would you distinguish a bad prompt from a stale knowledge base?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>Run retrieval alone as the same user. If the current rule is absent, inspect ingestion and filters. If it is present, inspect the final context, output limits and model response.</p></div>
+</details>
+</section>
+<p class="diagram-cap">Further reading · <a href="https://docs.aws.amazon.com/bedrock/latest/userguide/conversation-inference.html">Converse</a> · <a href="https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/java_bedrock-runtime_code_examples.html">Java SDK examples</a> · <a href="https://docs.aws.amazon.com/bedrock/latest/userguide/kb-how-it-works.html">Knowledge Bases</a> · <a href="https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html">Guardrails</a> · <a href="https://docs.aws.amazon.com/bedrock/latest/userguide/agents.html">Agents</a></p>
+<nav class="lesson-nav" aria-label="Lesson navigation"><a href="ai-support.html">← Project 3 · Support agent</a><a href="ai-hosting.html">Next · SageMaker and GPUs →</a></nav>
+</main>
+<footer class="site-foot">Amazon Bedrock · <a href="ai-roadmap.html#bedrock">Back to the AI path</a></footer>
+<script src="search-index.js"></script>
+<script src="aws-search-index.js"></script>
+<script src="site-search.js"></script>
+<script src="ai-notes.js"></script>
+</body>
+</html>

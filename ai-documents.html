@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Project 2 · Document assistant — Java developer notes</title>
+<link rel="stylesheet" href="ai-notes.css">
+</head>
+<body>
+<noscript><style>.reveal{opacity:1 !important;transform:none !important;}</style></noscript>
+
+<header class="topnav">
+  <div class="topnav__inner">
+    <a class="wordmark" href="ai-roadmap.html#documents"><span class="wordmark__mark">AI</span>Policy search</a>
+    <div class="site-search" id="siteSearch">
+      <div class="site-search__box">
+        <svg class="site-search__icon" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="m21 21-4.3-4.3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <input type="text" class="site-search__input" id="siteSearchInput" placeholder="Search any topic or question…" autocomplete="off" aria-label="Search notes" aria-expanded="false" aria-controls="siteSearchResults">
+        <span class="site-search__kbd">/</span>
+      </div>
+      <div class="site-search__results" id="siteSearchResults"></div>
+    </div>
+    <nav class="navlinks">
+      <a class="navlink" href="ai-roadmap.html#documents">← AI path</a>
+      <div class="contents" id="contents">
+        <button class="contents-btn" id="contentsBtn" aria-expanded="false" aria-controls="contentsPanel">
+          Contents
+          <svg viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="contents-panel" id="contentsPanel">
+<div class="contents-col">
+  <a class="contents-link" href="#brief"><span class="code">01</span>Define the answer before coding</a>
+  <a class="contents-link" href="#search"><span class="code">02</span>Create an evidence-only answer</a>
+  <a class="contents-link" href="#test"><span class="code">03</span>Turn mistakes into repeatable tests</a>
+  <a class="contents-link" href="#lab"><span class="code">04</span>Ship a policy update</a>
+  <a class="contents-link" href="#practice"><span class="code">05</span>Interview practice</a>
+</div>
+        </div>
+      </div>
+    </nav>
+  </div>
+</header>
+<section class="site-hero reveal">
+  <span class="eyebrow-chip"><span class="n">★</span> Search and evidence · Stop 20</span>
+  <h1>Project 2 · <em>Document assistant</em></h1>
+  <p class="lede">Build a small local assistant that quotes the policy it found. You can test access, citations and missing evidence before paying for a model. The lab uses invented policies and plain Python.</p>
+  <div class="site-stats"><div class="stat"><div class="n">5</div><div class="l">Chapters</div></div>
+<div class="stat"><div class="n">4</div><div class="l">Practice questions</div></div>
+<div class="stat"><div class="n">20 / 30</div><div class="l">AI path</div></div></div>
+</section>
+<main class="shell">
+<section id="brief">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">01</span> Search and evidence</span>
+    <h2>Define the answer before coding</h2>
+    <p class="lede">Two shops use the same help desk. River allows returns for 14 days. Hill allows 30 days. A correct answer for one shop is a serious mistake for the other.</p>
+  </div>
+<div class="tbl-wrap reveal"><table>
+<thead><tr><th>Signed-in shop</th><th>Question</th><th>Expected behaviour</th></tr></thead>
+<tbody>
+<tr><td>River</td><td>How many days for returns?</td><td>Quote River and cite R2</td></tr>
+<tr><td>Hill</td><td>How many days for returns?</td><td>Quote Hill and cite H1</td></tr>
+<tr><td>River</td><td>What about a warranty?</td><td>Ask for help</td></tr>
+<tr><td>Unknown</td><td>How many days for returns?</td><td>No private information</td></tr>
+</tbody></table></div>
+<p>Use one file named policy.py. Each row below contains a shop, document version, active flag and text. In a service the shop comes from a verified login. The caller must never be allowed to choose that value by typing into the chat.</p>
+</section>
+
+<section id="search">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">02</span> Search and evidence</span>
+    <h2>Create an evidence-only answer</h2>
+    <p class="lede">A set contains each word at most once. The operator &amp; keeps words shared by both sets. This makes our first ranking rule small enough to inspect.</p>
+  </div>
+<div class="code-window reveal">
+  <div class="code-window__bar"><span class="d"></span><span class="d"></span><span class="d"></span><span class="fname">policy.py · part 1</span></div>
+  <pre><code>import re
+
+pages = [
+    ("River", "R1", False, "Returns allowed within 7 days."),
+    ("River", "R2", True,  "Returns allowed within 14 days."),
+    ("Hill",  "H1", True,  "Returns allowed within 30 days."),
+    ("River", "R3", True,  "Delivery takes 3 days.")
+]
+
+def words(text):
+    return set(re.findall(r"[a-z0-9]+", text.lower())) - {
+        "how", "many", "for", "a", "the", "days", "what", "about"
+    }
+
+def answer(shop, question):
+    terms = words(question)
+    matches = []
+    for owner, source, active, text in pages:
+        if owner != shop or not active:
+            continue
+        score = len(terms &amp; words(text))
+        if score:
+            matches.append((score, source, text))
+    matches.sort(reverse=True)
+    if not matches or (len(matches) &gt; 1 and matches[0][0] == matches[1][0]):
+        return "Ask support"
+    score, source, text = matches[0]
+    return f"{text} [{source}]"</code></pre>
+</div>
+<p>Read the loop from top to bottom. Skip other shops and old versions first. Then count shared words. Ignore “days” because it appears in both delivery and returns. If nothing matches or the top two tie, refuse to choose. The source ID comes directly from the chosen record.</p>
+<div class="callout callout--tip reveal"><div class="callout__icon" aria-hidden="true">✦</div><div class="callout__body"><b class="h">What this prototype can prove</b><p>This is extractive search. It quotes stored text. A shared word alone cannot establish that the answer applies. Never use this rule to decide a real return or as a complete permission system.</p></div></div>
+</section>
+
+<section id="test">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">03</span> Search and evidence</span>
+    <h2>Turn mistakes into repeatable tests</h2>
+    <p class="lede">Append this block. Run the file with the Python interpreter from the first lesson. The assertions check both content and source.</p>
+  </div>
+<div class="code-window reveal">
+  <div class="code-window__bar"><span class="d"></span><span class="d"></span><span class="d"></span><span class="fname">policy.py · part 2</span></div>
+  <pre><code>if __name__ == "__main__":
+    q = "How many days for returns?"
+    assert answer("River", q) == "Returns allowed within 14 days. [R2]"
+    assert answer("Hill", q) == "Returns allowed within 30 days. [H1]"
+    assert answer("River", "What about a warranty?") == "Ask support"
+    assert answer("Unknown", q) == "Ask support"
+    assert answer("River", "returns delivery") == "Ask support"
+    print("Five checks passed")
+    print(answer("River", "Can I send it back?"))</code></pre>
+</div>
+<p>The last question also means returns. It shares no useful words with our policy, so the program asks for help. Keep that failure in your report. Try a small spelling or synonym rule and then compare with an embedding search. Check that neither change exposes another shop’s documents.</p>
+<p>To turn this into retrieval-augmented generation, send only permitted passages to a model with their IDs. Require a supported response or a request for help. Check returned IDs against that set and verify the text supports each claim. Keep the quote-only response as a fallback.</p>
+</section>
+
+<section id="lab">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">04</span> Search and evidence</span>
+    <h2>Ship a policy update</h2>
+    <p class="lede">River changes to 21 days. Retire R2 and add an active R4. Which tests should change? What should stay the same?</p>
+  </div>
+<p>For your portfolio, include the five tests, the missed paraphrase and a table comparing the original and improved searches on ten questions you wrote before tuning.</p>
+<details class="accordion"><summary><span class="accordion__chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>Check your answer</summary><div class="accordion__body"><p>River’s new expected result is 21 days with R4. Hill still cites H1. Verify R2 is absent from active retrieval and expire cached answers that depend on it. If R2 and R4 both remain active, our tie check sends the customer to support.</p></div></details>
+</section>
+
+<section id="practice">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">05</span> Interview room</span>
+    <h2>Interview practice</h2>
+    <p class="lede">Answer out loud first. Explain your choice, one way it can fail and how you would check it.</p>
+  </div>
+<details class="iq-item reveal" id="iq-interview-01">
+  <summary><span class="iq-num">01</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--internals">Security</span><span class="iq-q">Why filter before scoring?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>An unauthorised candidate can crowd out a correct one and expose data to intermediate processing. I derive permissions from the signed-in user and verify access again before showing a source.</p></div>
+</details>
+<details class="iq-item reveal" id="iq-interview-02">
+  <summary><span class="iq-num">02</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--tradeoff">Retrieval</span><span class="iq-q">Does a citation prove the answer is correct?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>It identifies a source. I also check the version, applicability and whether the passage supports each specific claim.</p></div>
+</details>
+<details class="iq-item reveal" id="iq-interview-03">
+  <summary><span class="iq-num">03</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--trap">Production</span><span class="iq-q">How would you update thousands of policies?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>Build a versioned index, check counts, access filters and a small question set, then switch readers. Propagate deletions and revoke access immediately even if indexing is delayed.</p></div>
+</details>
+<details class="iq-item reveal" id="iq-interview-04">
+  <summary><span class="iq-num">04</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--scenario">Experience</span><span class="iq-q">What could you honestly say after completing only this exercise?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>I built a local extractive prototype with a small labelled test set. I reproduced a paraphrase failure and tested customer isolation. I would describe any proposed model or cloud extension separately.</p></div>
+</details>
+</section>
+<nav class="lesson-nav" aria-label="Lesson navigation"><a href="ai-evaluation.html">← Testing AI quality</a><a href="ai-agents.html">Next · Tools and agents →</a></nav>
+</main>
+<footer class="site-foot">Project 2 · Document assistant · <a href="ai-roadmap.html#documents">Back to the AI path</a></footer>
+<script src="search-index.js"></script>
+<script src="aws-search-index.js"></script>
+<script src="site-search.js"></script>
+<script src="ai-notes.js"></script>
+</body>
+</html>

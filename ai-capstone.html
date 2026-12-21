@@ -43,20 +43,21 @@
   </div>
 </header>
 <section class="site-hero reveal">
-  <span class="eyebrow-chip"><span class="n">★</span> Production AI · Stop 09</span>
+  <span class="eyebrow-chip"><span class="n">★</span> Production and interviews · Stop 30</span>
   <h1>Design a <em>support assistant.</em></h1>
   <p class="lede">Design a Spring Boot assistant for a support team. It should cite current policy, show verified order status and draft a response for review. Use this project to practise a senior engineering interview.</p>
   <div class="site-stats"><div class="stat"><div class="n">5</div><div class="l">Chapters</div></div>
 <div class="stat"><div class="n">9</div><div class="l">Practice questions</div></div>
-<div class="stat"><div class="n">09 / 09</div><div class="l">AI path</div></div></div>
+<div class="stat"><div class="n">30 / 30</div><div class="l">AI path</div></div></div>
 </section>
 <main class="shell">
 <section id="brief">
   <div class="chapter-hero reveal">
-    <span class="eyebrow-chip"><span class="n">01</span> Production AI</span>
+    <span class="eyebrow-chip"><span class="n">01</span> Production and interviews</span>
     <h2>Start the design interview</h2>
     <p class="lede">“A thousand support agents want an AI assistant. How would you design it?” Start by finding out what the system may do and how you will measure success.</p>
   </div>
+<div class="callout callout--tip reveal"><div class="callout__icon" aria-hidden="true">✦</div><div class="callout__body"><b class="h">Try a three-minute drawing first</b><p>Draw a person, your Java service, an order database, policy search and the model. Draw arrows for one question. Next to each arrow, write what could go wrong and what the person would see. Then start the timed round.</p></div></div>
 <p>Ask whether the assistant can change orders, how often policies change, which stores share infrastructure, what delay agents tolerate and what happens when an answer is uncertain. The number of agents alone cannot tell you the peak request rate.</p>
 <p>For this exercise assume two stores, 20 requests per second at peak, a three-second target for the 95th percentile of status lookups, and human approval for all messages. Drafts may arrive later. Refund execution is outside the assistant’s permissions.</p>
 <div class="callout callout--tip reveal"><div class="callout__icon" aria-hidden="true">✦</div><div class="callout__body"><b class="h">Try this opening aloud</b><p>I would separate the fast order lookup from the optional draft. An agent can still see a verified status while the model is slow. I would measure how often agents accept a useful draft and how often it contains an unsupported claim. I would also test that no store can retrieve another store’s records.</p></div></div>
@@ -64,7 +65,7 @@
 
 <section id="design">
   <div class="chapter-hero reveal">
-    <span class="eyebrow-chip"><span class="n">02</span> Production AI</span>
+    <span class="eyebrow-chip"><span class="n">02</span> Production and interviews</span>
     <h2>Draw the request path</h2>
     <p class="lede">Walk through “Where is order 42’s refund and how long do refunds take?” The customer has asked for a live fact and a general policy.</p>
   </div>
@@ -96,7 +97,7 @@
 
 <section id="build">
   <div class="chapter-hero reveal">
-    <span class="eyebrow-chip"><span class="n">03</span> Production AI</span>
+    <span class="eyebrow-chip"><span class="n">03</span> Production and interviews</span>
     <h2>Build it in small steps</h2>
     <p class="lede">Begin with synthetic orders and a fake provider. The API contract and failure cases can be tested before you run a model.</p>
   </div>
@@ -113,7 +114,7 @@
 
 <section id="drill">
   <div class="chapter-hero reveal">
-    <span class="eyebrow-chip"><span class="n">04</span> Production AI</span>
+    <span class="eyebrow-chip"><span class="n">04</span> Production and interviews</span>
     <h2>Investigate a bad rollout</h2>
     <p class="lede">After a release, search latency stays flat. Draft latency doubles, agents reject more replies and the average input jumps from 1,500 to 5,000 tokens.</p>
   </div>
@@ -164,7 +165,7 @@
   <div class="iq-body"><p>Draw the request path from memory. For each dependency, name its source of truth, likely failure, user-visible fallback and one test. Repeat with a tighter deadline and with two tenants. Revisit the part where you could not explain a decision.</p></div>
 </details>
 </section>
-<nav class="lesson-nav" aria-label="Lesson navigation"><a href="ai-advanced.html">← Beyond text chat</a><a href="ai-roadmap.html">Back to the AI path →</a></nav>
+<nav class="lesson-nav" aria-label="Lesson navigation"><a href="ai-production.html">← Security and operations</a><a href="ai-roadmap.html">Back to the AI path →</a></nav>
 </main>
 <footer class="site-foot">Capstone and interviews · <a href="ai-roadmap.html#finish">Back to the AI path</a></footer>
 <script src="search-index.js"></script>

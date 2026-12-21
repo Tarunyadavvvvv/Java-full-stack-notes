@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Neural networks — Java developer notes</title>
+<link rel="stylesheet" href="ai-notes.css">
+</head>
+<body>
+<noscript><style>.reveal{opacity:1 !important;transform:none !important;}</style></noscript>
+
+<header class="topnav">
+  <div class="topnav__inner">
+    <a class="wordmark" href="ai-roadmap.html#networks"><span class="wordmark__mark">AI</span>Neural nets</a>
+    <div class="site-search" id="siteSearch">
+      <div class="site-search__box">
+        <svg class="site-search__icon" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="m21 21-4.3-4.3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <input type="text" class="site-search__input" id="siteSearchInput" placeholder="Search any topic or question…" autocomplete="off" aria-label="Search notes" aria-expanded="false" aria-controls="siteSearchResults">
+        <span class="site-search__kbd">/</span>
+      </div>
+      <div class="site-search__results" id="siteSearchResults"></div>
+    </div>
+    <nav class="navlinks">
+      <a class="navlink" href="ai-roadmap.html#networks">← AI path</a>
+      <div class="contents" id="contents">
+        <button class="contents-btn" id="contentsBtn" aria-expanded="false" aria-controls="contentsPanel">
+          Contents
+          <svg viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="contents-panel" id="contentsPanel">
+<div class="contents-col">
+  <a class="contents-link" href="#parts"><span class="code">01</span>Start with one adjustable number</a>
+  <a class="contents-link" href="#gradient"><span class="code">02</span>Backpropagation by hand</a>
+  <a class="contents-link" href="#torch"><span class="code">03</span>Let PyTorch do the backward step</a>
+  <a class="contents-link" href="#lab"><span class="code">04</span>Make the step too large</a>
+  <a class="contents-link" href="#practice"><span class="code">05</span>Interview practice</a>
+</div>
+        </div>
+      </div>
+    </nav>
+  </div>
+</header>
+<section class="site-hero reveal">
+  <span class="eyebrow-chip"><span class="n">★</span> Inside a language model · Stop 08</span>
+  <h1>Inside a <em>neural network.</em></h1>
+  <p class="lede">Suppose a new engineer estimates two minutes of work per ticket. Yesterday three tickets took nine minutes. How should the engineer change the estimate? A network learns through a similar correction.</p>
+  <div class="site-stats"><div class="stat"><div class="n">5</div><div class="l">Chapters</div></div>
+<div class="stat"><div class="n">4</div><div class="l">Practice questions</div></div>
+<div class="stat"><div class="n">08 / 30</div><div class="l">AI path</div></div></div>
+</section>
+<main class="shell">
+<section id="parts">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">01</span> Inside a language model</span>
+    <h2>Start with one adjustable number</h2>
+    <p class="lede">A weight controls how much an input changes an output. A bias is the starting value before counting any inputs. For this first calculation we set the bias to zero.</p>
+  </div>
+<div class="panel diagram-panel reveal">
+  <div class="soft-flow">
+    <div class="soft-node"><b>Input</b><span>3 tickets</span></div>
+    <svg class="soft-arrow" viewBox="0 0 44 24"><path d="M2 12h34m0 0-8-7m8 7-8 7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="soft-node is-accent"><b>Weight</b><span>2 minutes each</span></div>
+    <svg class="soft-arrow" viewBox="0 0 44 24"><path d="M2 12h34m0 0-8-7m8 7-8 7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="soft-node"><b>Prediction</b><span>6 minutes</span></div>
+  </div>
+  <p class="diagram-cap">The real time was 9 minutes. Our prediction is 3 minutes too low.</p>
+</div>
+<p>A neuron adds weighted inputs and a bias, then applies a function called an activation. One common choice, ReLU, keeps positive values and turns negative values into zero. A layer is a group of neurons. Connecting several layers makes a deep network.</p>
+<p>Why have an activation? Two ordinary linear steps, double a number and then triple it, still act like a single multiply by six. An activation lets a network change what it does in different ranges. For example, ReLU(queue length − 5) measures just the part above five.</p>
+</section>
+
+<section id="gradient">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">02</span> Inside a language model</span>
+    <h2>Backpropagation by hand</h2>
+    <p class="lede">Loss is a number that says how wrong the answer was. Use squared error. Our first loss is (6 − 9)² = 9.</p>
+  </div>
+<div class="tbl-wrap reveal"><table>
+<thead><tr><th>Weight</th><th>Prediction for 3</th><th>Loss</th></tr></thead>
+<tbody>
+<tr><td>1.9</td><td>5.7</td><td>10.89</td></tr>
+<tr><td>2.0</td><td>6.0</td><td>9.00</td></tr>
+<tr><td>2.1</td><td>6.3</td><td>7.29</td></tr>
+</tbody></table></div>
+<p>Increasing the weight a little helps. The local slope of loss with respect to a weight is called its gradient here. A negative slope means increasing that weight a little should lower the loss. We subtract a small multiple of the gradient. This is gradient descent.</p>
+<p>Trace the calculation backward. Squaring the error gives a slope of twice the error, 2 × (6 − 9) = −6. Each unit change in the weight changes the prediction by 3. Combine these effects by multiplying −6 × 3 = −18. This is the chain rule. Backpropagation repeats it across the network.</p>
+<p>With a learning rate of 0.01 the new weight is 2 − 0.01 × (−18) = 2.18. Predict again to get 6.54. The loss is about 6.05, down from 9. A single example cannot tell us whether this works on a different day.</p>
+</section>
+
+<section id="torch">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">03</span> Inside a language model</span>
+    <h2>Let PyTorch do the backward step</h2>
+    <p class="lede">A tensor is a container for numbers. It can hold a single number, a row or a whole table. This exercise needs only one adjustable number and a CPU.</p>
+  </div>
+<p>Install PyTorch using the <a href="https://pytorch.org/get-started/locally/">PyTorch installation guide</a> for your environment, or follow the arithmetic above without installing it. Save this as weight.py and run it with the same interpreter.</p>
+<div class="code-window reveal">
+  <div class="code-window__bar"><span class="d"></span><span class="d"></span><span class="d"></span><span class="fname">weight.py</span></div>
+  <pre><code>import torch
+
+w = torch.tensor(2.0, requires_grad=True)
+for step in range(3):
+    prediction = 3 * w
+    loss = (prediction - 9) ** 2
+    loss.backward()
+    print(step, w.item(), loss.item(), w.grad.item())
+    with torch.no_grad():
+        w -= 0.01 * w.grad
+    w.grad.zero_()</code></pre>
+</div>
+<p>backward calculates the slope. no_grad keeps the update itself out of the calculation history. Clear the gradient because PyTorch adds new gradients to the ones already stored. The first printed row should read 0, 2.0, 9.0, −18.0.</p>
+<div class="callout callout--tip reveal"><div class="callout__icon" aria-hidden="true">✦</div><div class="callout__body"><b class="h">Three training words</b><p>A batch is a few examples processed together. An epoch is one pass over the training set. An optimizer applies the update rule. With 100 examples in batches of ten, one epoch usually gives ten updates.</p></div></div>
+</section>
+
+<section id="lab">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">04</span> Inside a language model</span>
+    <h2>Make the step too large</h2>
+    <p class="lede">Starting from 2 with gradient −18, try a learning rate of 1. What happens?</p>
+  </div>
+<details class="accordion"><summary><span class="accordion__chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>Check your answer</summary><div class="accordion__body"><p>The new weight becomes 20. Three tickets now give 60 minutes and the loss is 51² = 2,601. A step can point in a useful direction and still go too far. Reduce the rate and watch several steps.</p></div></details>
+</section>
+
+<section id="practice">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">05</span> Interview room</span>
+    <h2>Interview practice</h2>
+    <p class="lede">Answer out loud first. Explain your choice, one way it can fail and how you would check it.</p>
+  </div>
+<details class="iq-item reveal" id="iq-interview-01">
+  <summary><span class="iq-num">01</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--internals">Basics</span><span class="iq-q">Is backpropagation the same as gradient descent?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>Backpropagation calculates how the loss changes with each weight. Gradient descent uses those numbers to update weights. I can change the optimizer and still use backpropagation.</p></div>
+</details>
+<details class="iq-item reveal" id="iq-interview-02">
+  <summary><span class="iq-num">02</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--tradeoff">Trade-off</span><span class="iq-q">Why train in batches?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>A full dataset may exceed memory. A single row gives a noisy direction. A small batch lets hardware process examples together and averages several signals.</p></div>
+</details>
+<details class="iq-item reveal" id="iq-interview-03">
+  <summary><span class="iq-num">03</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--trap">Failure</span><span class="iq-q">The loss jumps to an invalid number. What do you inspect?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>Reproduce on one batch. Check missing or extremely large inputs, the loss calculation, learning rate and gradient sizes. Compare to a small known-good example.</p></div>
+</details>
+<details class="iq-item reveal" id="iq-interview-04">
+  <summary><span class="iq-num">04</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--scenario">Choice</span><span class="iq-q">Would you use a deep network for the eight tickets from the last lesson?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>There is too little evidence to estimate many weights. I would start with a rule or simple model, collect more representative examples and measure the benefit.</p></div>
+</details>
+</section>
+<p class="diagram-cap">Further reading · <a href="https://docs.pytorch.org/tutorials/beginner/basics/optimization_tutorial.html">PyTorch training loop</a></p>
+<nav class="lesson-nav" aria-label="Lesson navigation"><a href="ai-predict.html">← Project 1 · Prediction API</a><a href="ai-transformers.html">Next · Inside a transformer →</a></nav>
+</main>
+<footer class="site-foot">Neural networks · <a href="ai-roadmap.html#networks">Back to the AI path</a></footer>
+<script src="search-index.js"></script>
+<script src="aws-search-index.js"></script>
+<script src="site-search.js"></script>
+<script src="ai-notes.js"></script>
+</body>
+</html>

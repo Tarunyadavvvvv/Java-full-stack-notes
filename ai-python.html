@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Python for Java developers — Java developer notes</title>
+<link rel="stylesheet" href="ai-notes.css">
+</head>
+<body>
+<noscript><style>.reveal{opacity:1 !important;transform:none !important;}</style></noscript>
+
+<header class="topnav">
+  <div class="topnav__inner">
+    <a class="wordmark" href="ai-roadmap.html#python"><span class="wordmark__mark">AI</span>Python</a>
+    <div class="site-search" id="siteSearch">
+      <div class="site-search__box">
+        <svg class="site-search__icon" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="m21 21-4.3-4.3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <input type="text" class="site-search__input" id="siteSearchInput" placeholder="Search any topic or question…" autocomplete="off" aria-label="Search notes" aria-expanded="false" aria-controls="siteSearchResults">
+        <span class="site-search__kbd">/</span>
+      </div>
+      <div class="site-search__results" id="siteSearchResults"></div>
+    </div>
+    <nav class="navlinks">
+      <a class="navlink" href="ai-roadmap.html#python">← AI path</a>
+      <div class="contents" id="contents">
+        <button class="contents-btn" id="contentsBtn" aria-expanded="false" aria-controls="contentsPanel">
+          Contents
+          <svg viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="contents-panel" id="contentsPanel">
+<div class="contents-col">
+  <a class="contents-link" href="#setup"><span class="code">01</span>Run a file for the first time</a>
+  <a class="contents-link" href="#function"><span class="code">02</span>Write a function</a>
+  <a class="contents-link" href="#lists"><span class="code">03</span>Create a new list</a>
+  <a class="contents-link" href="#lab"><span class="code">04</span>Handle an unexpected input</a>
+  <a class="contents-link" href="#practice"><span class="code">05</span>Interview practice</a>
+</div>
+        </div>
+      </div>
+    </nav>
+  </div>
+</header>
+<section class="site-hero reveal">
+  <span class="eyebrow-chip"><span class="n">★</span> Python and data · Stop 03</span>
+  <h1>Python <em>for Java developers.</em></h1>
+  <p class="lede">Take a list of support tickets and print the IDs that need review. You can do this with plain Python before installing any AI library.</p>
+  <div class="site-stats"><div class="stat"><div class="n">5</div><div class="l">Chapters</div></div>
+<div class="stat"><div class="n">4</div><div class="l">Practice questions</div></div>
+<div class="stat"><div class="n">03 / 30</div><div class="l">AI path</div></div></div>
+</section>
+<main class="shell">
+<section id="setup">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">01</span> Python and data</span>
+    <h2>Run a file for the first time</h2>
+    <p class="lede">Use Python 3.11 or newer for these exercises. Open PowerShell in an empty practice folder.</p>
+  </div>
+<div class="code-window reveal">
+  <div class="code-window__bar"><span class="d"></span><span class="d"></span><span class="d"></span><span class="fname">PowerShell</span></div>
+  <pre><code>python --version
+python -m venv .venv
+.\.venv\Scripts\python.exe -c "print('Ready')"</code></pre>
+</div>
+<p>Python runs a file from top to bottom. A virtual environment is a private folder for one project’s Python and packages. If the last command prints <strong>Ready</strong>, use that same interpreter for the next lessons. On macOS or Linux use <code>python3</code> to create the environment and <code>.venv/bin/python</code> to run examples.</p>
+<div class="tbl-wrap reveal"><table>
+<thead><tr><th>Java idea</th><th>Python spelling</th><th>What to notice</th></tr></thead>
+<tbody>
+<tr><td>List</td><td>[12, 37]</td><td>Positions start at zero.</td></tr>
+<tr><td>Map</td><td>{"wait": 37}</td><td>Use a key to look up a value.</td></tr>
+<tr><td>null</td><td>None</td><td>Check missing values with is None.</td></tr>
+<tr><td>boolean</td><td>True or False</td><td>Capital letters matter.</td></tr>
+<tr><td>Braces around a block</td><td>Indented lines</td><td>Indent each level by four spaces.</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="function">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">02</span> Python and data</span>
+    <h2>Write a function</h2>
+    <p class="lede">Save this as tickets.py. A function starts with def. A colon introduces the indented block of code below it.</p>
+  </div>
+<div class="code-window reveal">
+  <div class="code-window__bar"><span class="d"></span><span class="d"></span><span class="d"></span><span class="fname">tickets.py</span></div>
+  <pre><code>def needs_review(ticket: dict) -&gt; bool:
+    minutes = ticket.get("wait")
+    if minutes is None:
+        return True
+    return minutes &gt;= 30
+
+tickets = [
+    {"id": "A", "wait": 0},
+    {"id": "B", "wait": 30},
+    {"id": "C"}
+]
+for ticket in tickets:
+    if needs_review(ticket):
+        print(ticket["id"])</code></pre>
+</div>
+<div class="code-window reveal">
+  <div class="code-window__bar"><span class="d"></span><span class="d"></span><span class="d"></span><span class="fname">PowerShell</span></div>
+  <pre><code>.\.venv\Scripts\python.exe tickets.py</code></pre>
+</div>
+<p>Read the loop as “for each ticket in tickets”. A has a known wait of zero. B reaches the limit. C has no wait field, so <code>get</code> returns None and we ask for a human check. The output is B followed by C. Using <code>if not minutes</code> would also flag zero.</p>
+<p>The hints <code>dict</code> and <code>bool</code> describe the intended input and output. Python does not automatically enforce them. Check incoming JSON at the edge of an API.</p>
+</section>
+
+<section id="lists">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">03</span> Python and data</span>
+    <h2>Create a new list</h2>
+    <p class="lede">Once the loop makes sense, try this shorter version. Append it to the same file.</p>
+  </div>
+<div class="code-window reveal">
+  <div class="code-window__bar"><span class="d"></span><span class="d"></span><span class="d"></span><span class="fname">tickets.py · continue</span></div>
+  <pre><code>review = [t["id"] for t in tickets if needs_review(t)]
+assert review == ["B", "C"]
+copy = tickets[0].copy()
+copy["wait"] = 8
+print(tickets[0]["wait"])  # 0</code></pre>
+</div>
+<p>The part after <code>for</code> picks a ticket. The condition after <code>if</code> decides whether to include it. The expression on the left picks the value to keep. This is a list comprehension. An assertion makes a small test fail visibly when the answer changes.</p>
+<div class="callout callout--tip reveal"><div class="callout__icon" aria-hidden="true">✦</div><div class="callout__body"><b class="h">A common surprise</b><p>Assigning copy = tickets[0] gives the same dictionary two names. Editing either changes the original. The copy method creates a new outer dictionary. Nested lists are still shared.</p></div></div>
+</section>
+
+<section id="lab">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">04</span> Python and data</span>
+    <h2>Handle an unexpected input</h2>
+    <p class="lede">Add a ticket with wait set to the string “30”. Why does the comparison fail? Try this check before comparing minutes.</p>
+  </div>
+<div class="code-window reveal">
+  <div class="code-window__bar"><span class="d"></span><span class="d"></span><span class="d"></span><span class="fname">Inside needs_review</span></div>
+  <pre><code>    if type(minutes) is not int or minutes &lt; 0:
+        return True</code></pre>
+</div>
+<details class="accordion"><summary><span class="accordion__chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>Check your answer</summary><div class="accordion__body"><p>Python cannot order a text value and an integer here. With this rule, unknown, negative, text and Boolean values all go to review. An API could reject invalid input with a clear message.</p></div></details>
+</section>
+
+<section id="practice">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">05</span> Interview room</span>
+    <h2>Interview practice</h2>
+    <p class="lede">Answer out loud first. Explain your choice, one way it can fail and how you would check it.</p>
+  </div>
+<details class="iq-item reveal" id="iq-interview-01">
+  <summary><span class="iq-num">01</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--internals">Basics</span><span class="iq-q">Why use a virtual environment when Python is installed?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>Projects may need different library versions. Each can install its own packages. I record the versions that worked so someone else can repeat the run.</p></div>
+</details>
+<details class="iq-item reveal" id="iq-interview-02">
+  <summary><span class="iq-num">02</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--tradeoff">Debugging</span><span class="iq-q">Why did a customer with zero wait get flagged as missing?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>Zero and None both act false in a simple condition. I check for None explicitly and test zero, missing and exactly 30.</p></div>
+</details>
+<details class="iq-item reveal" id="iq-interview-03">
+  <summary><span class="iq-num">03</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--trap">Production</span><span class="iq-q">Would you use get for every dictionary lookup?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>I use get for optional fields with a defined fallback. For a required ID I reject the message early. A silent default could associate it with the wrong record.</p></div>
+</details>
+<details class="iq-item reveal" id="iq-interview-04">
+  <summary><span class="iq-num">04</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--scenario">Choice</span><span class="iq-q">Should we rewrite our Java service to use Python?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>I would keep stable business logic in Java. If a Python training library solves a real need, I can train separately and expose a small versioned prediction interface.</p></div>
+</details>
+</section>
+<nav class="lesson-nav" aria-label="Lesson navigation"><a href="ai-learning.html">← How machines learn</a><a href="ai-data.html">Next · Working with data →</a></nav>
+</main>
+<footer class="site-foot">Python for Java developers · <a href="ai-roadmap.html#python">Back to the AI path</a></footer>
+<script src="search-index.js"></script>
+<script src="aws-search-index.js"></script>
+<script src="site-search.js"></script>
+<script src="ai-notes.js"></script>
+</body>
+</html>

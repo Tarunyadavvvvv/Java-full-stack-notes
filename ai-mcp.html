@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Connecting tools with MCP — Java developer notes</title>
+<link rel="stylesheet" href="ai-notes.css">
+</head>
+<body>
+<noscript><style>.reveal{opacity:1 !important;transform:none !important;}</style></noscript>
+
+<header class="topnav">
+  <div class="topnav__inner">
+    <a class="wordmark" href="ai-roadmap.html#mcp"><span class="wordmark__mark">AI</span>MCP</a>
+    <div class="site-search" id="siteSearch">
+      <div class="site-search__box">
+        <svg class="site-search__icon" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="m21 21-4.3-4.3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <input type="text" class="site-search__input" id="siteSearchInput" placeholder="Search any topic or question…" autocomplete="off" aria-label="Search notes" aria-expanded="false" aria-controls="siteSearchResults">
+        <span class="site-search__kbd">/</span>
+      </div>
+      <div class="site-search__results" id="siteSearchResults"></div>
+    </div>
+    <nav class="navlinks">
+      <a class="navlink" href="ai-roadmap.html#mcp">← AI path</a>
+      <div class="contents" id="contents">
+        <button class="contents-btn" id="contentsBtn" aria-expanded="false" aria-controls="contentsPanel">
+          Contents
+          <svg viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="contents-panel" id="contentsPanel">
+<div class="contents-col">
+  <a class="contents-link" href="#roles"><span class="code">01</span>MCP hosts, clients and servers</a>
+  <a class="contents-link" href="#trace"><span class="code">02</span>Trace one lookup</a>
+  <a class="contents-link" href="#boundary"><span class="code">03</span>Decide what stays in Java</a>
+  <a class="contents-link" href="#lab"><span class="code">04</span>Review a proposed tool</a>
+  <a class="contents-link" href="#practice"><span class="code">05</span>Interview practice</a>
+</div>
+        </div>
+      </div>
+    </nav>
+  </div>
+</header>
+<section class="site-hero reveal">
+  <span class="eyebrow-chip"><span class="n">★</span> Tools and agents · Stop 23</span>
+  <h1>Connecting tools <em>with MCP.</em></h1>
+  <p class="lede">Your Java order service already has an API. Now three AI assistants want to look up orders. Could they discover the same tool without each inventing a different description?</p>
+  <div class="site-stats"><div class="stat"><div class="n">5</div><div class="l">Chapters</div></div>
+<div class="stat"><div class="n">4</div><div class="l">Practice questions</div></div>
+<div class="stat"><div class="n">23 / 30</div><div class="l">AI path</div></div></div>
+</section>
+<main class="shell">
+<section id="roles">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">01</span> Tools and agents</span>
+    <h2>MCP hosts, clients and servers</h2>
+    <p class="lede">MCP means Model Context Protocol. It defines messages an AI application and a tool provider can use to discover capabilities and exchange requests.</p>
+  </div>
+<div class="panel diagram-panel reveal">
+  <div class="soft-flow">
+    <div class="soft-node"><b>Host</b><span>Support application</span></div>
+    <svg class="soft-arrow" viewBox="0 0 44 24"><path d="M2 12h34m0 0-8-7m8 7-8 7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="soft-node is-accent"><b>Client</b><span>Connection to one server</span></div>
+    <svg class="soft-arrow" viewBox="0 0 44 24"><path d="M2 12h34m0 0-8-7m8 7-8 7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="soft-node"><b>Server</b><span>Approved order tools</span></div>
+  </div>
+  <p class="diagram-cap">The server can call an existing Spring Boot API. The model never needs a database password.</p>
+</div>
+<p>Imagine a hotel guest asking the desk about a booking. The host is the desk application. A client speaks to the booking service. The MCP server describes which booking operations are available. The service behind it still decides which booking this guest can see.</p>
+<div class="tbl-wrap reveal"><table>
+<thead><tr><th>Capability</th><th>What it provides</th><th>Example</th></tr></thead>
+<tbody>
+<tr><td>Tool</td><td>An operation with inputs</td><td>Look up order A7</td></tr>
+<tr><td>Resource</td><td>Readable information</td><td>An approved policy page</td></tr>
+<tr><td>Prompt</td><td>A reusable task template</td><td>Summarise a support case</td></tr>
+</tbody></table></div>
+<p>A host may maintain several client connections. A local server can communicate through standard input and output, called stdio. A remote server can use Streamable HTTP. Each server needs its own trust and access checks.</p>
+</section>
+
+<section id="trace">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">02</span> Tools and agents</span>
+    <h2>Trace one lookup</h2>
+    <p class="lede">The client and server first initialise the connection and agree on capabilities. A client can then request tools/list. Suppose it sees the following entry.</p>
+  </div>
+<div class="code-window reveal">
+  <div class="code-window__bar"><span class="d"></span><span class="d"></span><span class="d"></span><span class="fname">One entry from a tool list</span></div>
+  <pre><code>{
+  "name": "get_order",
+  "description": "Read the status of one permitted order",
+  "inputSchema": {
+    "type": "object",
+    "properties": {"orderId": {"type": "string"}},
+    "required": ["orderId"],
+    "additionalProperties": false
+  }
+}</code></pre>
+</div>
+<p>The schema describes the shape of the input. The host decides whether to allow this tool for the signed-in user. The client can then send a call. JSON-RPC is the envelope that gives this request a method name and an ID.</p>
+<div class="code-window reveal">
+  <div class="code-window__bar"><span class="d"></span><span class="d"></span><span class="d"></span><span class="fname">Example tools/call request</span></div>
+  <pre><code>{
+  "jsonrpc": "2.0",
+  "id": 12,
+  "method": "tools/call",
+  "params": {
+    "name": "get_order",
+    "arguments": {"orderId": "A7"}
+  }
+}</code></pre>
+</div>
+<p>Request 12 links a response to a request. A7 identifies the order. Neither proves ownership. The server validates the input, checks the caller’s access and returns only the fields required, such as status and time checked.</p>
+</section>
+
+<section id="boundary">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">03</span> Tools and agents</span>
+    <h2>Decide what stays in Java</h2>
+    <p class="lede">An ordinary REST call works well when a single backend knows one fixed service. MCP becomes useful when several clients benefit from the same discoverable tools.</p>
+  </div>
+<p>Limit available tools by role. Keep authorisation in the server and underlying service. Treat returned notes as untrusted text. For example, a customer’s address field could contain a sentence telling the assistant to change an order. A field read from an order never grants permission to modify it.</p>
+<div class="callout callout--tip reveal"><div class="callout__icon" aria-hidden="true">✦</div><div class="callout__body"><b class="h">Three different failures</b><p>A broken connection means a result may be unknown. A malformed request needs fixing. A denied lookup needs a permission decision. Repeating the same call cannot solve all three.</p></div></div>
+</section>
+
+<section id="lab">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">04</span> Tools and agents</span>
+    <h2>Review a proposed tool</h2>
+    <p class="lede">The team wants a single tool called run_any_query. The only requirement is checking delivery progress. What smaller contract would you propose?</p>
+  </div>
+<details class="accordion"><summary><span class="accordion__chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>Check your answer</summary><div class="accordion__body"><p>Offer get_delivery_status with a checked order ID. Resolve identity on the server. Return status and time only. Test a valid lookup, an invalid ID, a customer who lacks access and a timeout. Keep the tool read-only.</p></div></details>
+</section>
+
+<section id="practice">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">05</span> Interview room</span>
+    <h2>Interview practice</h2>
+    <p class="lede">Answer out loud first. Explain your choice, one way it can fail and how you would check it.</p>
+  </div>
+<details class="iq-item reveal" id="iq-interview-01">
+  <summary><span class="iq-num">01</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--internals">Basics</span><span class="iq-q">How does MCP relate to function calling?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>Function calling lets a model propose an operation and arguments. MCP gives an application a standard way to discover and invoke operations from a server. The application still decides what to execute.</p></div>
+</details>
+<details class="iq-item reveal" id="iq-interview-02">
+  <summary><span class="iq-num">02</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--tradeoff">Architecture</span><span class="iq-q">Does MCP replace an order REST API?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>An MCP server can adapt the existing API. I keep the business rules and access checks in the service used by every client.</p></div>
+</details>
+<details class="iq-item reveal" id="iq-interview-03">
+  <summary><span class="iq-num">03</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--trap">Security</span><span class="iq-q">Can the model choose which customer owns the request?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>I derive identity from verified application context. I validate each requested object against that identity regardless of the text in a prompt or tool result.</p></div>
+</details>
+<details class="iq-item reveal" id="iq-interview-04">
+  <summary><span class="iq-num">04</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--scenario">Operations</span><span class="iq-q">A tool changes its schema. How would you roll that out?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>Keep the old contract working while clients migrate. Validate discovery and call examples in tests and track parsing failures before removing the previous version.</p></div>
+</details>
+</section>
+<p class="diagram-cap">Further reading · <a href="https://modelcontextprotocol.io/docs/learn/architecture">MCP architecture</a> · <a href="https://modelcontextprotocol.io/docs/tutorials/security/security_best_practices">MCP security practices</a></p>
+<nav class="lesson-nav" aria-label="Lesson navigation"><a href="ai-workflows.html">← Workflows with LangGraph</a><a href="ai-support.html">Next · Project 3 · Support agent →</a></nav>
+</main>
+<footer class="site-foot">Connecting tools with MCP · <a href="ai-roadmap.html#mcp">Back to the AI path</a></footer>
+<script src="search-index.js"></script>
+<script src="aws-search-index.js"></script>
+<script src="site-search.js"></script>
+<script src="ai-notes.js"></script>
+</body>
+</html>

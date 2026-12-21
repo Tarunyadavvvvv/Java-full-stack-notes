@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Project 3 · Support agent — Java developer notes</title>
+<link rel="stylesheet" href="ai-notes.css">
+</head>
+<body>
+<noscript><style>.reveal{opacity:1 !important;transform:none !important;}</style></noscript>
+
+<header class="topnav">
+  <div class="topnav__inner">
+    <a class="wordmark" href="ai-roadmap.html#support"><span class="wordmark__mark">AI</span>Support agent</a>
+    <div class="site-search" id="siteSearch">
+      <div class="site-search__box">
+        <svg class="site-search__icon" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="m21 21-4.3-4.3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <input type="text" class="site-search__input" id="siteSearchInput" placeholder="Search any topic or question…" autocomplete="off" aria-label="Search notes" aria-expanded="false" aria-controls="siteSearchResults">
+        <span class="site-search__kbd">/</span>
+      </div>
+      <div class="site-search__results" id="siteSearchResults"></div>
+    </div>
+    <nav class="navlinks">
+      <a class="navlink" href="ai-roadmap.html#support">← AI path</a>
+      <div class="contents" id="contents">
+        <button class="contents-btn" id="contentsBtn" aria-expanded="false" aria-controls="contentsPanel">
+          Contents
+          <svg viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="contents-panel" id="contentsPanel">
+<div class="contents-col">
+  <a class="contents-link" href="#plan"><span class="code">01</span>Separate a suggestion from an action</a>
+  <a class="contents-link" href="#build"><span class="code">02</span>Build a small tool handler</a>
+  <a class="contents-link" href="#test"><span class="code">03</span>Test idempotency after a timeout</a>
+  <a class="contents-link" href="#lab"><span class="code">04</span>Move the action to a remote service</a>
+  <a class="contents-link" href="#practice"><span class="code">05</span>Interview practice</a>
+</div>
+        </div>
+      </div>
+    </nav>
+  </div>
+</header>
+<section class="site-hero reveal">
+  <span class="eyebrow-chip"><span class="n">★</span> Tools and agents · Stop 24</span>
+  <h1>Project 3 · <em>Support agent</em></h1>
+  <p class="lede">A customer wants a replacement for a damaged order. Let an assistant propose a support case. Keep the final action predictable even when a reviewer clicks twice.</p>
+  <div class="site-stats"><div class="stat"><div class="n">5</div><div class="l">Chapters</div></div>
+<div class="stat"><div class="n">4</div><div class="l">Practice questions</div></div>
+<div class="stat"><div class="n">24 / 30</div><div class="l">AI path</div></div></div>
+</section>
+<main class="shell">
+<section id="plan">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">01</span> Tools and agents</span>
+    <h2>Separate a suggestion from an action</h2>
+    <p class="lede">Start with a simulated model reply. This lets you reproduce an error every time. Use a real model later to propose the same two fields.</p>
+  </div>
+<div class="code-window reveal">
+  <div class="code-window__bar"><span class="d"></span><span class="d"></span><span class="d"></span><span class="fname">Example proposal</span></div>
+  <pre><code>{"tool": "open_case", "order": "A7"}</code></pre>
+</div>
+<p>River and Hill are two separate customers. A7 belongs to River. An authenticated reviewer may approve opening a case for a damaged item. No refunds or shipments happen here. The application assigns one stable review ID to the whole operation.</p>
+<div class="panel diagram-panel reveal">
+  <div class="soft-flow">
+    <div class="soft-node"><b>Suggest</b><span>Untrusted fields</span></div>
+    <svg class="soft-arrow" viewBox="0 0 44 24"><path d="M2 12h34m0 0-8-7m8 7-8 7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="soft-node is-accent"><b>Check</b><span>Owner and approval</span></div>
+    <svg class="soft-arrow" viewBox="0 0 44 24"><path d="M2 12h34m0 0-8-7m8 7-8 7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="soft-node"><b>Record</b><span>One case per review</span></div>
+  </div>
+  <p class="diagram-cap">In the exercise a dictionary stands in for the verified approval store. A model cannot populate it.</p>
+</div>
+</section>
+
+<section id="build">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">02</span> Tools and agents</span>
+    <h2>Build a small tool handler</h2>
+    <p class="lede">Save both blocks as cases.py. The tuple in approvals describes the shop, tool and order that the reviewer actually saw.</p>
+  </div>
+<div class="code-window reveal">
+  <div class="code-window__bar"><span class="d"></span><span class="d"></span><span class="d"></span><span class="fname">cases.py · part 1</span></div>
+  <pre><code>owners = {"A7": "River", "B2": "Hill"}
+approvals = {"review-1": ("River", "open_case", "A7")}
+cases = {}
+
+def execute(shop, review_id, proposal):
+    if type(proposal) is not dict or set(proposal) != {"tool", "order"}:
+        return "invalid"
+    tool, order = proposal["tool"], proposal["order"]
+    if tool != "open_case" or type(order) is not str:
+        return "invalid"
+    if owners.get(order) != shop or shop not in ("River", "Hill"):
+        return "denied"
+    request = (shop, tool, order)
+    if approvals.get(review_id) != request:
+        return "needs review"
+    if review_id in cases:
+        previous, case_id = cases[review_id]
+        return case_id if previous == request else "conflict"
+    case_id = f"C{len(cases) + 1}"
+    cases[review_id] = (request, case_id)
+    return case_id</code></pre>
+</div>
+<p>The first check rejects extra fields. The next limits the operation. We check ownership before returning an earlier result. An approval for A7 cannot apply to another order. Replaying the same approved operation gives the existing case ID. This property is called idempotency.</p>
+<div class="callout callout--tip reveal"><div class="callout__icon" aria-hidden="true">✦</div><div class="callout__body"><b class="h">Where the toy version ends</b><p>These dictionaries disappear on restart. Concurrent workers can both pass the existence check. Use a durable store with a unique operation key and an atomic insert. Recheck identity, approval expiry and resource version before committing.</p></div></div>
+</section>
+
+<section id="test">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">03</span> Tools and agents</span>
+    <h2>Test idempotency after a timeout</h2>
+    <p class="lede">Imagine the first call creates the case but its reply is lost. The user presses the same button again.</p>
+  </div>
+<div class="code-window reveal">
+  <div class="code-window__bar"><span class="d"></span><span class="d"></span><span class="d"></span><span class="fname">cases.py · part 2</span></div>
+  <pre><code>p = {"tool": "open_case", "order": "A7"}
+assert execute("River", "pending", p) == "needs review"
+assert execute("Hill", "review-1", p) == "denied"
+assert execute("River", "review-1", dict(p, tool="refund")) == "invalid"
+assert execute("River", "review-1", p) == "C1"
+assert execute("River", "review-1", p) == "C1"
+assert len(cases) == 1
+print("One case after two attempts")</code></pre>
+</div>
+<p>After running this, remove the approval and repeat the request. The result should now require review. Decide separately whether staff may look up an existing case. A lookup and permission to make a change are different operations.</p>
+<p>To add a model, give it two options, ask for missing details or propose open_case. Validate its structured response. Send valid proposals to the review workflow from the previous lessons. Allow at most one action for one approved review. Keep a manual option when the model is unavailable.</p>
+</section>
+
+<section id="lab">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">04</span> Tools and agents</span>
+    <h2>Move the action to a remote service</h2>
+    <p class="lede">Your database says pending. The case provider timed out just after you sent the request. Is it safe to send a new operation ID?</p>
+  </div>
+<p>Portfolio task · Draw the timeline including the lost reply. Show the tests, the single stored case and what would fail with two independent processes.</p>
+<details class="accordion"><summary><span class="accordion__chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>Check your answer</summary><div class="accordion__body"><p>A new ID could create another case. Query the provider by the original ID if supported. Retry with that same ID only when the provider enforces idempotency. If you cannot determine the result, record it as unknown and reconcile before trying another write.</p></div></details>
+</section>
+
+<section id="practice">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">05</span> Interview room</span>
+    <h2>Interview practice</h2>
+    <p class="lede">Answer out loud first. Explain your choice, one way it can fail and how you would check it.</p>
+  </div>
+<details class="iq-item reveal" id="iq-interview-01">
+  <summary><span class="iq-num">01</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--internals">Design</span><span class="iq-q">Why simulate the model for this test?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>The important property is whether server code handles the same proposed action safely every time. Fixed inputs make the test repeatable. I evaluate model selection of tools separately.</p></div>
+</details>
+<details class="iq-item reveal" id="iq-interview-02">
+  <summary><span class="iq-num">02</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--tradeoff">Production</span><span class="iq-q">Two different review IDs arrive for the same order. Does this sample prevent duplicates?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>No. It handles repeats of one review. If the business allows only one open damage case per order I need a separate database rule for that scope.</p></div>
+</details>
+<details class="iq-item reveal" id="iq-interview-03">
+  <summary><span class="iq-num">03</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--trap">Safety</span><span class="iq-q">What if the proposal changes after approval?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>Compare the exact approved action, arguments and version with the request. Reject differences and show the new proposal to a reviewer.</p></div>
+</details>
+<details class="iq-item reveal" id="iq-interview-04">
+  <summary><span class="iq-num">04</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--scenario">Experience</span><span class="iq-q">How would you extend this into a working assistant?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>I would add a read-only order lookup, a model adapter for proposals, durable review state and a case service with idempotency. I would demonstrate a restart and lost reply before enabling writes.</p></div>
+</details>
+</section>
+<nav class="lesson-nav" aria-label="Lesson navigation"><a href="ai-mcp.html">← Connecting tools with MCP</a><a href="ai-bedrock.html">Next · Amazon Bedrock →</a></nav>
+</main>
+<footer class="site-foot">Project 3 · Support agent · <a href="ai-roadmap.html#support">Back to the AI path</a></footer>
+<script src="search-index.js"></script>
+<script src="aws-search-index.js"></script>
+<script src="site-search.js"></script>
+<script src="ai-notes.js"></script>
+</body>
+</html>

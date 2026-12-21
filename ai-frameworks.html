@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Choosing an AI library — Java developer notes</title>
+<link rel="stylesheet" href="ai-notes.css">
+</head>
+<body>
+<noscript><style>.reveal{opacity:1 !important;transform:none !important;}</style></noscript>
+
+<header class="topnav">
+  <div class="topnav__inner">
+    <a class="wordmark" href="ai-roadmap.html#frameworks"><span class="wordmark__mark">AI</span>AI libraries</a>
+    <div class="site-search" id="siteSearch">
+      <div class="site-search__box">
+        <svg class="site-search__icon" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="m21 21-4.3-4.3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <input type="text" class="site-search__input" id="siteSearchInput" placeholder="Search any topic or question…" autocomplete="off" aria-label="Search notes" aria-expanded="false" aria-controls="siteSearchResults">
+        <span class="site-search__kbd">/</span>
+      </div>
+      <div class="site-search__results" id="siteSearchResults"></div>
+    </div>
+    <nav class="navlinks">
+      <a class="navlink" href="ai-roadmap.html#frameworks">← AI path</a>
+      <div class="contents" id="contents">
+        <button class="contents-btn" id="contentsBtn" aria-expanded="false" aria-controls="contentsPanel">
+          Contents
+          <svg viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="contents-panel" id="contentsPanel">
+<div class="contents-col">
+  <a class="contents-link" href="#roles"><span class="code">01</span>Keep one job for the model</a>
+  <a class="contents-link" href="#java"><span class="code">02</span>Spring AI and LangChain4j</a>
+  <a class="contents-link" href="#python"><span class="code">03</span>LangChain in Python</a>
+  <a class="contents-link" href="#lab"><span class="code">04</span>Test without paying for calls</a>
+  <a class="contents-link" href="#practice"><span class="code">05</span>Interview practice</a>
+</div>
+        </div>
+      </div>
+    </nav>
+  </div>
+</header>
+<section class="site-hero reveal">
+  <span class="eyebrow-chip"><span class="n">★</span> Build with models · Stop 13</span>
+  <h1>Choosing <em>an AI library.</em></h1>
+  <p class="lede">A team wants one sentence summarising a complaint. You already know how to send an HTTP request. What does a library buy you, and what does your service still need to do?</p>
+  <div class="site-stats"><div class="stat"><div class="n">5</div><div class="l">Chapters</div></div>
+<div class="stat"><div class="n">4</div><div class="l">Practice questions</div></div>
+<div class="stat"><div class="n">13 / 30</div><div class="l">AI path</div></div></div>
+</section>
+<main class="shell">
+<section id="roles">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">01</span> Build with models</span>
+    <h2>Keep one job for the model</h2>
+    <p class="lede">Imagine a ticket that says “I paid twice. Please cancel everything.” We want a draft for the support agent to review. A summary must never trigger a cancellation.</p>
+  </div>
+<div class="panel diagram-panel reveal">
+  <div class="soft-flow">
+    <div class="soft-node"><b>Your service</b><span>Check and trim</span></div>
+    <svg class="soft-arrow" viewBox="0 0 44 24"><path d="M2 12h34m0 0-8-7m8 7-8 7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="soft-node is-accent"><b>AI library</b><span>Send request</span></div>
+    <svg class="soft-arrow" viewBox="0 0 44 24"><path d="M2 12h34m0 0-8-7m8 7-8 7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="soft-node"><b>Your service</b><span>Check the reply</span></div>
+  </div>
+  <p class="diagram-cap">A provider runs a model. A client library translates your method call to the provider’s request format.</p>
+</div>
+<p>Decide on an interface such as <code>String summarise(String message)</code>. The ticket service can call this method without knowing the model name. In a test, return a fixed string from a fake implementation. A fake lets you test what your Java code does even when the model is offline.</p>
+<p>These snippets show the same job inside applications that already have a configured model. For a full local HTTP example, revisit <a href="ai-spring-boot.html#service">the Spring Boot controller</a>.</p>
+</section>
+
+<section id="java">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">02</span> Build with models</span>
+    <h2>Spring AI and LangChain4j</h2>
+    <p class="lede">Spring AI offers a ChatClient. Imagine Spring has already built the client using the provider settings from your application.</p>
+  </div>
+<div class="code-window reveal">
+  <div class="code-window__bar"><span class="d"></span><span class="d"></span><span class="d"></span><span class="fname">Spring AI · inside your service</span></div>
+  <pre><code>String summarise(ChatClient client, String message) {
+    return client.prompt()
+        .system("Summarise the complaint in one sentence. Take no action.")
+        .user(message)
+        .call()
+        .content();
+}</code></pre>
+</div>
+<p>The system message sets the task. The user message carries the complaint. The call waits for a reply and content reads the text. Keep the two inputs separate. Treat every answer as a draft, even when the prompt is clear.</p>
+<div class="code-window reveal">
+  <div class="code-window__bar"><span class="d"></span><span class="d"></span><span class="d"></span><span class="fname">LangChain4j · interface and factory</span></div>
+  <pre><code>interface Summariser {
+    @SystemMessage("Summarise the complaint in one sentence. Take no action.")
+    String summarise(@UserMessage String text);
+}
+
+Summariser create(ChatModel model) {
+    return AiServices.create(Summariser.class, model);
+}</code></pre>
+</div>
+<p>LangChain4j builds an implementation from an interface. Calling summarise triggers the model call. The Java method looks local, but the remote dependency can time out, return no text or incur charges. Give it the same deadline and monitoring as an HTTP client.</p>
+</section>
+
+<section id="python">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">03</span> Build with models</span>
+    <h2>LangChain in Python</h2>
+    <p class="lede">A Python team may already use LangChain. With a configured chat model the same request can look like this.</p>
+  </div>
+<div class="code-window reveal">
+  <div class="code-window__bar"><span class="d"></span><span class="d"></span><span class="d"></span><span class="fname">LangChain · model supplied by the application</span></div>
+  <pre><code>def summarise(model, message):
+    reply = model.invoke([
+        ("system", "Summarise in one sentence. Take no action."),
+        ("human", message)
+    ])
+    return reply.content</code></pre>
+</div>
+<p>Some providers return several content blocks. Decide which text blocks are valid before rendering a response. A change of library does not remove that decision.</p>
+<div class="tbl-wrap reveal"><table>
+<thead><tr><th>Situation</th><th>First option to try</th><th>What to check</th></tr></thead>
+<tbody>
+<tr><td>One stable HTTP call</td><td>Plain client</td><td>Request format and errors</td></tr>
+<tr><td>Existing Spring application</td><td>Spring AI</td><td>Dependency compatibility and tracing</td></tr>
+<tr><td>Java team wants typed interfaces</td><td>LangChain4j</td><td>Parsing failures and hidden calls</td></tr>
+<tr><td>Python workflow</td><td>LangChain</td><td>Integration packages and model differences</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="lab">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">04</span> Build with models</span>
+    <h2>Test without paying for calls</h2>
+    <p class="lede">Make your fake return a normal summary, an empty string and a timeout. What should the support agent see?</p>
+  </div>
+<details class="accordion"><summary><span class="accordion__chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>Check your answer</summary><div class="accordion__body"><p>Display a clearly labelled draft in the first case. In the other two, preserve the saved ticket and show a manual option. Count failed drafts separately from failed saves. Test against a real provider separately with synthetic data.</p></div></details>
+</section>
+
+<section id="practice">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">05</span> Interview room</span>
+    <h2>Interview practice</h2>
+    <p class="lede">Answer out loud first. Explain your choice, one way it can fail and how you would check it.</p>
+  </div>
+<details class="iq-item reveal" id="iq-interview-01">
+  <summary><span class="iq-num">01</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--internals">Choice</span><span class="iq-q">Would you add both Java libraries?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>Only for a clear separate requirement. I would start with one adapter and measure the value of any extra dependency against upgrades and operational complexity.</p></div>
+</details>
+<details class="iq-item reveal" id="iq-interview-02">
+  <summary><span class="iq-num">02</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--tradeoff">Reliability</span><span class="iq-q">Does a typed method guarantee the model respects my contract?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>The interface describes what my code expects. Generated text may still fail parsing or contain a false claim. I validate the structure and check facts against trusted data.</p></div>
+</details>
+<details class="iq-item reveal" id="iq-interview-03">
+  <summary><span class="iq-num">03</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--trap">Costs</span><span class="iq-q">Why did one service method make several billable calls?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>A library may be configured for retries, tools or repeated generation. I trace each provider request under one application request ID and bound the total attempts.</p></div>
+</details>
+<details class="iq-item reveal" id="iq-interview-04">
+  <summary><span class="iq-num">04</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--scenario">Migration</span><span class="iq-q">How would you swap providers?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>Keep a small application interface. Replay the same examples with both adapters. Check missing fields, tool support, latency, cost and failure behaviour before switching traffic.</p></div>
+</details>
+</section>
+<p class="diagram-cap">Further reading · <a href="https://docs.spring.io/spring-ai/reference/api/chatclient.html">Spring AI</a> · <a href="https://docs.langchain4j.dev/tutorials/ai-services/">LangChain4j</a> · <a href="https://docs.langchain.com/oss/python/langchain/models">LangChain models</a></p>
+<nav class="lesson-nav" aria-label="Lesson navigation"><a href="ai-prompts.html">← Prompts and conversation</a><a href="ai-tuning.html">Next · Fine-tuning and LoRA →</a></nav>
+</main>
+<footer class="site-foot">Choosing an AI library · <a href="ai-roadmap.html#frameworks">Back to the AI path</a></footer>
+<script src="search-index.js"></script>
+<script src="aws-search-index.js"></script>
+<script src="site-search.js"></script>
+<script src="ai-notes.js"></script>
+</body>
+</html>

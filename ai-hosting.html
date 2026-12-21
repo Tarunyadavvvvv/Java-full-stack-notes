@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>SageMaker and GPUs — Java developer notes</title>
+<link rel="stylesheet" href="ai-notes.css">
+</head>
+<body>
+<noscript><style>.reveal{opacity:1 !important;transform:none !important;}</style></noscript>
+
+<header class="topnav">
+  <div class="topnav__inner">
+    <a class="wordmark" href="ai-roadmap.html#hosting"><span class="wordmark__mark">AI</span>Hosting</a>
+    <div class="site-search" id="siteSearch">
+      <div class="site-search__box">
+        <svg class="site-search__icon" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="m21 21-4.3-4.3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <input type="text" class="site-search__input" id="siteSearchInput" placeholder="Search any topic or question…" autocomplete="off" aria-label="Search notes" aria-expanded="false" aria-controls="siteSearchResults">
+        <span class="site-search__kbd">/</span>
+      </div>
+      <div class="site-search__results" id="siteSearchResults"></div>
+    </div>
+    <nav class="navlinks">
+      <a class="navlink" href="ai-roadmap.html#hosting">← AI path</a>
+      <div class="contents" id="contents">
+        <button class="contents-btn" id="contentsBtn" aria-expanded="false" aria-controls="contentsPanel">
+          Contents
+          <svg viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="contents-panel" id="contentsPanel">
+<div class="contents-col">
+  <a class="contents-link" href="#choose"><span class="code">01</span>Start with the deadline</a>
+  <a class="contents-link" href="#memory"><span class="code">02</span>When does a GPU help?</a>
+  <a class="contents-link" href="#batch"><span class="code">03</span>Batching and latency</a>
+  <a class="contents-link" href="#lab"><span class="code">04</span>Estimate capacity</a>
+  <a class="contents-link" href="#practice"><span class="code">05</span>Interview practice</a>
+</div>
+        </div>
+      </div>
+    </nav>
+  </div>
+</header>
+<section class="site-hero reveal">
+  <span class="eyebrow-chip"><span class="n">★</span> AI on AWS · Stop 26</span>
+  <h1>SageMaker <em>and GPUs.</em></h1>
+  <p class="lede">Your prediction API works on a laptop. A team now wants 10,000 predictions by tomorrow morning. Should you pay to keep a server ready all night?</p>
+  <div class="site-stats"><div class="stat"><div class="n">5</div><div class="l">Chapters</div></div>
+<div class="stat"><div class="n">4</div><div class="l">Practice questions</div></div>
+<div class="stat"><div class="n">26 / 30</div><div class="l">AI path</div></div></div>
+</section>
+<main class="shell">
+<section id="choose">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">01</span> AI on AWS</span>
+    <h2>Start with the deadline</h2>
+    <p class="lede">An endpoint is an address an application calls to get a prediction. Batch processing reads a group of inputs and saves the results for later. Ask how soon anyone needs the answer.</p>
+  </div>
+<div class="tbl-wrap reveal"><table>
+<thead><tr><th>Workload</th><th>SageMaker AI option to consider</th><th>Trade-off</th></tr></thead>
+<tbody>
+<tr><td>An agent needs an answer immediately</td><td>Real-time endpoint</td><td>Ready capacity can sit idle</td></tr>
+<tr><td>Small model with gaps between requests</td><td>Serverless inference</td><td>First request after idle may wait</td></tr>
+<tr><td>A large file takes minutes</td><td>Asynchronous inference</td><td>Caller tracks a job and result</td></tr>
+<tr><td>Score yesterday’s rows overnight</td><td>Batch Transform</td><td>Results arrive after the job</td></tr>
+</tbody></table></div>
+<p>Check the supported model, machine, input size and network requirements before choosing a mode. For overnight scoring a batch job may be simplest. For an occasional small classifier, compare with hosting it in an existing application.</p>
+<p>Package the trained model with the code that prepares input and reads output. A container bundles that code with its libraries. Record the model and container versions. Test a known input against the packaged version before sending real requests.</p>
+</section>
+
+<section id="memory">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">02</span> AI on AWS</span>
+    <h2>When does a GPU help?</h2>
+    <p class="lede">A CPU handles many kinds of work well. A graphics processing unit, or GPU, can do many similar calculations at once. Neural networks spend a lot of time multiplying tables of numbers, which can benefit from this parallel work.</p>
+  </div>
+<p>A tiny decision tree mostly follows a few branches. Moving data onto a GPU can take longer than the calculation. Start that service on a CPU and measure. For a large language model first estimate whether its weights can fit.</p>
+<div class="code-window reveal">
+  <div class="code-window__bar"><span class="d"></span><span class="d"></span><span class="d"></span><span class="fname">Memory estimate · decimal GB</span></div>
+  <pre><code>7 billion weights × 2 bytes each = 14 GB
+Example device memory             = 16 GB
+Remaining before other uses       =  2 GB</code></pre>
+</div>
+<p>The remaining memory must cover the runtime, temporary results and cached attention data for active chats. A larger batch or long prompt can force a failure even when loading succeeded. Start with a small request and measure peak memory at realistic lengths.</p>
+</section>
+
+<section id="batch">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">03</span> AI on AWS</span>
+    <h2>Batching and latency</h2>
+    <p class="lede">Latency is how long one request waits. Throughput is how many finish per second. Batching lets several requests share one run.</p>
+  </div>
+<div class="tbl-wrap reveal"><table>
+<thead><tr><th>Illustrative test</th><th>Compute time</th><th>Throughput while busy</th></tr></thead>
+<tbody>
+<tr><td>1 request</td><td>40 ms</td><td>25 per second</td></tr>
+<tr><td>8 together</td><td>100 ms</td><td>80 per second</td></tr>
+</tbody></table></div>
+<p>The larger batch completes more work per second. An early request may also wait for the other seven to arrive. If gathering them takes 70 ms, that first request has spent 170 ms before any network overhead. This fails a 150 ms target.</p>
+<p>Set a maximum batch size and a maximum wait. Measure the 95th percentile, the time at or below which 95% of requests completed. Track queue length too. If requests arrive faster than work finishes for a sustained period, the queue grows.</p>
+<div class="callout callout--tip reveal"><div class="callout__icon" aria-hidden="true">✦</div><div class="callout__body"><b class="h">Plan the rollout</b><p>Create a candidate endpoint or variant. Send synthetic checks first. Route a small amount of eligible traffic, compare errors, queue time, memory and cost per response, then increase gradually or switch back. Remove unused test capacity.</p></div></div>
+</section>
+
+<section id="lab">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">04</span> AI on AWS</span>
+    <h2>Estimate capacity</h2>
+    <p class="lede">A worker finishes about 25 requests each second during a steady test. Your service receives 60 per second. Are two workers enough?</p>
+  </div>
+<details class="accordion"><summary><span class="accordion__chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>Check your answer</summary><div class="accordion__body"><p>Two finish 50, so about ten requests accumulate each second. Three provide a theoretical 75. Test bursts, longer inputs and the loss of a worker before choosing capacity. Scaling takes time, so set a queue limit and a fallback.</p></div></details>
+</section>
+
+<section id="practice">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">05</span> Interview room</span>
+    <h2>Interview practice</h2>
+    <p class="lede">Answer out loud first. Explain your choice, one way it can fail and how you would check it.</p>
+  </div>
+<details class="iq-item reveal" id="iq-interview-01">
+  <summary><span class="iq-num">01</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--internals">Choice</span><span class="iq-q">When is keeping a warm endpoint worth it?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>When the delay of starting a worker violates an interactive deadline and the value justifies the cost. I measure the idle periods and first-request latency.</p></div>
+</details>
+<details class="iq-item reveal" id="iq-interview-02">
+  <summary><span class="iq-num">02</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--tradeoff">Memory</span><span class="iq-q">Why did one chat work while eight chats failed?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>They share weights but each has intermediate data and history. I measure memory by sequence length and concurrency, then adjust batch limits, context or precision.</p></div>
+</details>
+<details class="iq-item reveal" id="iq-interview-03">
+  <summary><span class="iq-num">03</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--trap">Failure</span><span class="iq-q">What if a batch job stops halfway?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>Keep an input manifest and stable IDs, distinguish completed outputs and rerun missing work without duplicating results. Check totals before publishing.</p></div>
+</details>
+<details class="iq-item reveal" id="iq-interview-04">
+  <summary><span class="iq-num">04</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--scenario">Trade-off</span><span class="iq-q">Should increasing GPU usage be the goal?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>The goal is correct answers within the service deadline and budget. A fully busy GPU with a growing queue can make users wait too long.</p></div>
+</details>
+</section>
+<p class="diagram-cap">Further reading · <a href="https://docs.aws.amazon.com/sagemaker/latest/dg/deploy-model.html">SageMaker inference options</a> · <a href="https://huggingface.co/docs/transformers/en/kv_cache">Attention cache memory</a></p>
+<nav class="lesson-nav" aria-label="Lesson navigation"><a href="ai-bedrock.html">← Amazon Bedrock</a><a href="ai-aws-project.html">Next · Project 4 · AWS assistant →</a></nav>
+</main>
+<footer class="site-foot">SageMaker and GPUs · <a href="ai-roadmap.html#hosting">Back to the AI path</a></footer>
+<script src="search-index.js"></script>
+<script src="aws-search-index.js"></script>
+<script src="site-search.js"></script>
+<script src="ai-notes.js"></script>
+</body>
+</html>
