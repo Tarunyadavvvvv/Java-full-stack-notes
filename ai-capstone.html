@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Capstone and interviews — Java developer notes</title>
+<link rel="stylesheet" href="ai-notes.css">
+</head>
+<body>
+<noscript><style>.reveal{opacity:1 !important;transform:none !important;}</style></noscript>
+
+<header class="topnav">
+  <div class="topnav__inner">
+    <a class="wordmark" href="ai-roadmap.html#finish"><span class="wordmark__mark">AI</span>AI interviews</a>
+    <div class="site-search" id="siteSearch">
+      <div class="site-search__box">
+        <svg class="site-search__icon" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="m21 21-4.3-4.3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <input type="text" class="site-search__input" id="siteSearchInput" placeholder="Search any topic or question…" autocomplete="off" aria-label="Search notes" aria-expanded="false" aria-controls="siteSearchResults">
+        <span class="site-search__kbd">/</span>
+      </div>
+      <div class="site-search__results" id="siteSearchResults"></div>
+    </div>
+    <nav class="navlinks">
+      <a class="navlink" href="ai-roadmap.html#finish">← AI path</a>
+      <div class="contents" id="contents">
+        <button class="contents-btn" id="contentsBtn" aria-expanded="false" aria-controls="contentsPanel">
+          Contents
+          <svg viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="contents-panel" id="contentsPanel">
+<div class="contents-col">
+  <a class="contents-link" href="#brief"><span class="code">01</span>Start the design interview</a>
+  <a class="contents-link" href="#design"><span class="code">02</span>Draw the request path</a>
+  <a class="contents-link" href="#build"><span class="code">03</span>Build it in small steps</a>
+  <a class="contents-link" href="#drill"><span class="code">04</span>Investigate a bad rollout</a>
+  <a class="contents-link" href="#practice"><span class="code">05</span>Mock interview</a>
+</div>
+        </div>
+      </div>
+    </nav>
+  </div>
+</header>
+<section class="site-hero reveal">
+  <span class="eyebrow-chip"><span class="n">★</span> Production AI · Stop 09</span>
+  <h1>Design a <em>support assistant.</em></h1>
+  <p class="lede">Design a Spring Boot assistant for a support team. It should cite current policy, show verified order status and draft a response for review. Use this project to practise a senior engineering interview.</p>
+  <div class="site-stats"><div class="stat"><div class="n">5</div><div class="l">Chapters</div></div>
+<div class="stat"><div class="n">9</div><div class="l">Practice questions</div></div>
+<div class="stat"><div class="n">09 / 09</div><div class="l">AI path</div></div></div>
+</section>
+<main class="shell">
+<section id="brief">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">01</span> Production AI</span>
+    <h2>Start the design interview</h2>
+    <p class="lede">“A thousand support agents want an AI assistant. How would you design it?” Start by finding out what the system may do and how you will measure success.</p>
+  </div>
+<p>Ask whether the assistant can change orders, how often policies change, which stores share infrastructure, what delay agents tolerate and what happens when an answer is uncertain. The number of agents alone cannot tell you the peak request rate.</p>
+<p>For this exercise assume two stores, 20 requests per second at peak, a three-second target for the 95th percentile of status lookups, and human approval for all messages. Drafts may arrive later. Refund execution is outside the assistant’s permissions.</p>
+<div class="callout callout--tip reveal"><div class="callout__icon" aria-hidden="true">✦</div><div class="callout__body"><b class="h">Try this opening aloud</b><p>I would separate the fast order lookup from the optional draft. An agent can still see a verified status while the model is slow. I would measure how often agents accept a useful draft and how often it contains an unsupported claim. I would also test that no store can retrieve another store’s records.</p></div></div>
+</section>
+
+<section id="design">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">02</span> Production AI</span>
+    <h2>Draw the request path</h2>
+    <p class="lede">Walk through “Where is order 42’s refund and how long do refunds take?” The customer has asked for a live fact and a general policy.</p>
+  </div>
+<div class="panel diagram-panel reveal">
+  <div class="soft-flow">
+    <div class="soft-node"><b>Spring Boot</b><span>Authenticate and scope</span></div>
+    <svg class="soft-arrow" viewBox="0 0 44 24"><path d="M2 12h34m0 0-8-7m8 7-8 7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="soft-node is-accent"><b>Evidence</b><span>Order API + policy</span></div>
+    <svg class="soft-arrow" viewBox="0 0 44 24"><path d="M2 12h34m0 0-8-7m8 7-8 7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="soft-node"><b>Model</b><span>Draft explanation</span></div>
+    <svg class="soft-arrow" viewBox="0 0 44 24"><path d="M2 12h34m0 0-8-7m8 7-8 7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="soft-node"><b>Agent</b><span>Review with sources</span></div>
+  </div>
+  <p class="diagram-cap">Return trusted fields separately so the UI can show them even when drafting fails.</p>
+</div>
+<div class="code-window reveal">
+  <div class="code-window__bar"><span class="d"></span><span class="d"></span><span class="d"></span><span class="fname">Example response · order read succeeded, draft timed out</span></div>
+  <pre><code>{
+  "orderId": "42",
+  "status": "PENDING",
+  "sourceIds": ["refund-policy-v7"],
+  "draft": null,
+  "nextStep": "MANUAL_REVIEW"
+}</code></pre>
+</div>
+<p>Look up the order under the authenticated tenant and user. Derive the region from trusted data. Retrieve the active policy for that region. Run the reads in parallel only when each already has the required authorization and inputs. Send minimal evidence to the model. Validate the draft and citation IDs. Present status, policy and draft separately.</p>
+<p>If the order API fails, show “status unavailable”. If the policy is missing, omit the estimate. If the model is down, keep the verified fields. When a background draft returns, compare its ticket and evidence versions with the current ones so a delayed response cannot overwrite a correction.</p>
+</section>
+
+<section id="build">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">03</span> Production AI</span>
+    <h2>Build it in small steps</h2>
+    <p class="lede">Begin with synthetic orders and a fake provider. The API contract and failure cases can be tested before you run a model.</p>
+  </div>
+<div class="tbl-wrap reveal"><table>
+<thead><tr><th>Milestone</th><th>What to implement</th><th>Evidence to keep</th></tr></thead>
+<tbody>
+<tr><td>1 · Draft</td><td>Use the <a href="ai-spring-boot.html#service">Spring Boot controller</a> and a stub for timeouts.</td><td>One successful JSON response and one manual fallback.</td></tr>
+<tr><td>2 · Grounding</td><td>Create two stores with conflicting policies. Index excerpts and enforce ownership.</td><td>A trace showing only authorized source IDs for each store.</td></tr>
+<tr><td>3 · Quality</td><td>Label 20 varied questions and compare two prompt versions.</td><td>A table of improvements, regressions and unsupported claims.</td></tr>
+<tr><td>4 · Failure drill</td><td>Simulate a slow model, a stale policy and a duplicate case request.</td><td>A timeline showing what failed, what the agent saw and how you recovered.</td></tr>
+</tbody></table></div>
+<p>Keep a short README with the diagram, run instructions, assumptions and measured results. A local stub demonstrates your error handling. Describe live provider behavior only after observing it. If you have only designed the system so far, walk through your proposed tests and the results that would change your mind.</p>
+</section>
+
+<section id="drill">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">04</span> Production AI</span>
+    <h2>Investigate a bad rollout</h2>
+    <p class="lede">After a release, search latency stays flat. Draft latency doubles, agents reject more replies and the average input jumps from 1,500 to 5,000 tokens.</p>
+  </div>
+<p>Pause the rollout and compare matched tickets. Check whether the retriever sent more passages, the conversation window grew or a prompt repeated the same evidence. Look at both the IDs retrieved and the final text actually sent. Restore the known good configuration if the impact persists.</p>
+<p>Suppose the new setting changed top-k from 3 to 12. Replay both settings against the same questions. Compare missing exceptions, irrelevant excerpts, cost and time to completion. If fewer passages miss a key exception, try reranking or grouping that exception with its rule. Verify recovery on live metrics and add the case to the release tests.</p>
+</section>
+
+<section id="practice">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">05</span> Interview room</span>
+    <h2>Mock interview</h2>
+    <p class="lede">Take 20 minutes. Sketch the design first, then give yourself two minutes per follow-up. Open each answer after speaking.</p>
+  </div>
+<details class="iq-item reveal" id="iq-interview-01">
+  <summary><span class="iq-num">01</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--internals">System design</span><span class="iq-q">You have 60 seconds. Explain the design to a backend interviewer.</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>Spring Boot authenticates the agent and checks order access. The order service supplies current facts. Search supplies the active policy with source IDs. A model drafts a reply using only the required evidence. Java validates the result and the agent reviews it. If generation fails, the agent still has the facts. I would track unsupported claims, time to useful information and cost per resolved case.</p></div>
+</details>
+<details class="iq-item reveal" id="iq-interview-02">
+  <summary><span class="iq-num">02</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--tradeoff">Retrieval</span><span class="iq-q">A customer sees a correct citation but a wrong answer. How can that happen?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>The source may cover unopened goods while the question concerns opened goods. Check whether the actual passage supports the claim, whether the exception was retrieved and which version reached the prompt. A valid citation ID only establishes that the source exists in the selected set.</p></div>
+</details>
+<details class="iq-item reveal" id="iq-interview-03">
+  <summary><span class="iq-num">03</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--trap">Capacity</span><span class="iq-q">At 20 requests per second, how many model calls can be in flight?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>If every request makes one call averaging two seconds, expect roughly 40 calls in flight at steady load. If only a quarter need drafts, that falls to about ten. I would load-test bursts and enforce a limit that respects provider capacity and the caller deadline.</p></div>
+</details>
+<details class="iq-item reveal" id="iq-interview-04">
+  <summary><span class="iq-num">04</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--scenario">Reliability</span><span class="iq-q">Why can retries at three different layers cause trouble?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>If each layer makes two attempts, one request can cause up to eight downstream calls. Give one layer ownership of retries, cap the total time and reuse a stable operation ID for any retriable side effect.</p></div>
+</details>
+<details class="iq-item reveal" id="iq-interview-05">
+  <summary><span class="iq-num">05</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--internals">Security</span><span class="iq-q">Someone pastes another customer’s order number into chat. What prevents a leak?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>Resolve the user from authentication and query within their authorized scope. Never trust the tenant in the message. Apply the same rule to tools, search and cache hits. Test two users with overlapping IDs and make sure the response does not reveal whether the other order exists.</p></div>
+</details>
+<details class="iq-item reveal" id="iq-interview-06">
+  <summary><span class="iq-num">06</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--tradeoff">Evaluation</span><span class="iq-q">A demo looks excellent. What must happen before launch?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>Replay a held-out set with expected sources and actions. Check missing data, privacy boundaries, ambiguous requests and provider outages. Compare quality, response time and cost with the existing workflow. Start with a limited rollout and a tested way to turn off generation.</p></div>
+</details>
+<details class="iq-item reveal" id="iq-interview-07">
+  <summary><span class="iq-num">07</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--trap">Trade-off</span><span class="iq-q">Would you add an agent that decides whether to issue a refund?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>I would keep eligibility and payment changes in a controlled workflow. The model may collect missing information and suggest the next step. A verified user action, policy checks and idempotent execution are needed for a money movement.</p></div>
+</details>
+<details class="iq-item reveal" id="iq-interview-08">
+  <summary><span class="iq-num">08</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--scenario">Experience</span><span class="iq-q">How would you describe this project if it has only run locally?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>State what you built, which calls were mocked, which failure you reproduced and what you observed. Then explain what a production rollout would require. Use a number only if you measured it, and say how many cases it covered.</p></div>
+</details>
+<details class="iq-item reveal" id="iq-interview-09">
+  <summary><span class="iq-num">09</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--internals">Self-check</span><span class="iq-q">How do I know I can defend the design without notes?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>Draw the request path from memory. For each dependency, name its source of truth, likely failure, user-visible fallback and one test. Repeat with a tighter deadline and with two tenants. Revisit the part where you could not explain a decision.</p></div>
+</details>
+</section>
+<nav class="lesson-nav" aria-label="Lesson navigation"><a href="ai-advanced.html">← Beyond text chat</a><a href="ai-roadmap.html">Back to the AI path →</a></nav>
+</main>
+<footer class="site-foot">Capstone and interviews · <a href="ai-roadmap.html#finish">Back to the AI path</a></footer>
+<script src="search-index.js"></script>
+<script src="aws-search-index.js"></script>
+<script src="site-search.js"></script>
+<script src="ai-notes.js"></script>
+</body>
+</html>

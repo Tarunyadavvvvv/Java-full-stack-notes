@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Security and operations — Java developer notes</title>
+<link rel="stylesheet" href="ai-notes.css">
+</head>
+<body>
+<noscript><style>.reveal{opacity:1 !important;transform:none !important;}</style></noscript>
+
+<header class="topnav">
+  <div class="topnav__inner">
+    <a class="wordmark" href="ai-roadmap.html#production"><span class="wordmark__mark">AI</span>AI in production</a>
+    <div class="site-search" id="siteSearch">
+      <div class="site-search__box">
+        <svg class="site-search__icon" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="m21 21-4.3-4.3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <input type="text" class="site-search__input" id="siteSearchInput" placeholder="Search any topic or question…" autocomplete="off" aria-label="Search notes" aria-expanded="false" aria-controls="siteSearchResults">
+        <span class="site-search__kbd">/</span>
+      </div>
+      <div class="site-search__results" id="siteSearchResults"></div>
+    </div>
+    <nav class="navlinks">
+      <a class="navlink" href="ai-roadmap.html#production">← AI path</a>
+      <div class="contents" id="contents">
+        <button class="contents-btn" id="contentsBtn" aria-expanded="false" aria-controls="contentsPanel">
+          Contents
+          <svg viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="contents-panel" id="contentsPanel">
+<div class="contents-col">
+  <a class="contents-link" href="#privacy"><span class="code">01</span>Contain the privacy incident</a>
+  <a class="contents-link" href="#latency"><span class="code">02</span>Find the slow step</a>
+  <a class="contents-link" href="#cost"><span class="code">03</span>Which cache is safe?</a>
+  <a class="contents-link" href="#lab"><span class="code">04</span>Plan a safe rollout</a>
+  <a class="contents-link" href="#practice"><span class="code">05</span>Interview practice</a>
+</div>
+        </div>
+      </div>
+    </nav>
+  </div>
+</header>
+<section class="site-hero reveal">
+  <span class="eyebrow-chip"><span class="n">★</span> Production AI · Stop 07</span>
+  <h1>Security and <em>operations.</em></h1>
+  <p class="lede">It is Monday morning. Drafts are slow, the model bill has doubled and a support agent sees a policy belonging to another store. Which problem comes first?</p>
+  <div class="site-stats"><div class="stat"><div class="n">5</div><div class="l">Chapters</div></div>
+<div class="stat"><div class="n">4</div><div class="l">Practice questions</div></div>
+<div class="stat"><div class="n">07 / 09</div><div class="l">AI path</div></div></div>
+</section>
+<main class="shell">
+<section id="privacy">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">01</span> Production AI</span>
+    <h2>Contain the privacy incident</h2>
+    <p class="lede">Disable the affected answer path and keep manual support available. Restrict access to incident evidence. Follow the team’s incident process to assess who could see what.</p>
+  </div>
+<p>Trace one affected request using its request ID. Which tenant did authentication establish? Which document IDs passed retrieval? Was an old result served by a cache? Were those same IDs authorized when the answer was displayed? Fix the failing boundary and repeat the request as two users with different permissions.</p>
+<div class="tbl-wrap reveal"><table>
+<thead><tr><th>Boundary</th><th>Failure</th><th>Control</th></tr></thead>
+<tbody>
+<tr><td>User input</td><td>A ticket tells the model to reveal private data.</td><td>Expose only approved tools and validate every call.</td></tr>
+<tr><td>Retrieved documents</td><td>A policy contains hidden instructions to change the task.</td><td>Treat the passage as untrusted evidence. Enforce access before retrieval.</td></tr>
+<tr><td>Model output</td><td>Generated markup or a fabricated action reaches the UI.</td><td>Render escaped text, validate fields and check actions on the server.</td></tr>
+<tr><td>Logs</td><td>A trace contains an entire customer conversation.</td><td>Record IDs, versions, timing and reason codes. Minimize and restrict sensitive samples.</td></tr>
+</tbody></table></div>
+<p>The first two examples are direct and indirect <strong>prompt injection</strong>. In both cases the system receives text that tries to redirect the model. Separate instructions and data to reduce confusion. Enforce permission and action limits in code even when the model obeys the wrong text.</p>
+</section>
+
+<section id="latency">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">02</span> Production AI</span>
+    <h2>Find the slow step</h2>
+    <p class="lede">A single average hides which customers waited and where the time went.</p>
+  </div>
+<div class="code-window reveal">
+  <div class="code-window__bar"><span class="d"></span><span class="d"></span><span class="d"></span><span class="fname">One trace · sequential stages</span></div>
+  <pre><code>Access check               40 ms
+Document search           160 ms
+Wait for a model slot     900 ms
+Model to first token      600 ms
+Remaining generation    1,300 ms
+Output checks             100 ms
+Total                   3,100 ms</code></pre>
+</div>
+<p>The first model token appears 1.7 seconds after arrival. If the UI must verify the whole draft before display, the customer still waits 3.1 seconds. Investigate the 900 ms queue separately from generation. Limit concurrent calls, cap queue length and shed optional drafts when saturated.</p>
+<p>If ten requests arrive each second and each occupies a model slot for two seconds on average, steady demand is about 20 concurrent slots. With only ten slots, work piles up. Measure burst traffic and tail latency before choosing a limit. Track the 95th percentile across complete requests. Adding separate stage percentiles gives an unreliable estimate.</p>
+<div class="callout callout--warn reveal"><div class="callout__icon" aria-hidden="true">!</div><div class="callout__body"><b class="h">When a model gets slow</b><p>Set an end-to-end deadline. Prefer a short verified status from the order service over a delayed explanation. If that lookup also fails, report that the status is unknown and offer manual help.</p></div></div>
+</section>
+
+<section id="cost">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">03</span> Production AI</span>
+    <h2>Which cache is safe?</h2>
+    <p class="lede">A common question can have different answers for different people. Cache only when you know what makes an answer reusable.</p>
+  </div>
+<div class="tbl-wrap reveal"><table>
+<thead><tr><th>Candidate</th><th>What to include</th><th>What can go wrong</th></tr></thead>
+<tbody>
+<tr><td>Public policy excerpt</td><td>Region, document ID and active version</td><td>An old version survives a policy change.</td></tr>
+<tr><td>Retrieval result</td><td>Tenant, authorization scope, query and index version</td><td>Permissions can change. Recheck access on every hit.</td></tr>
+<tr><td>Personal refund status</td><td>Prefer a fresh authorized lookup</td><td>A shared or stale answer exposes private information or delays an update.</td></tr>
+</tbody></table></div>
+<p>Use imaginary rates of 2 units per million input tokens and 8 per million output tokens. A call with 2,000 input and 250 output tokens costs 0.004 + 0.002 = 0.006 units. Ten thousand calls cost 60 units. If 20% make one identical retry, the total becomes 72. Include retries, retrieval and review costs when comparing designs.</p>
+<p>Track spend per successfully resolved ticket. A smaller model that doubles manual review may cost more overall. Test shorter prompts, fewer irrelevant passages and reasonable output limits before reducing answer quality.</p>
+</section>
+
+<section id="lab">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">04</span> Production AI</span>
+    <h2>Plan a safe rollout</h2>
+    <p class="lede">A candidate model halves average cost but sometimes invents delivery dates.</p>
+  </div>
+<p>Replay known date questions against both versions. Require dates to come from the delivery service. Send a small share of eligible traffic to the candidate only after the release checks pass. Compare timeouts, unsupported claims, latency, cost and human edits by version. Rehearse switching back to the prior model, prompt and index configuration.</p>
+</section>
+
+<section id="practice">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">05</span> Interview room</span>
+    <h2>Interview practice</h2>
+    <p class="lede">Answer out loud first. Explain your choice, one way it can fail and how you would check it.</p>
+  </div>
+<details class="iq-item reveal" id="iq-interview-01">
+  <summary><span class="iq-num">01</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--internals">Privacy</span><span class="iq-q">Why can two customers asking the same question receive different answers?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>Their orders, regions or permissions can differ. Cache reuse needs equivalent data and authorization. For personal order state I would do a fresh scoped lookup.</p></div>
+</details>
+<details class="iq-item reveal" id="iq-interview-02">
+  <summary><span class="iq-num">02</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--tradeoff">Load</span><span class="iq-q">Would adding Spring Boot instances fix slow drafts?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>Only if the application is the bottleneck. If the provider is saturated, more callers can increase queueing and rate limits. Check slot wait, provider latency, 429 responses and thread use before scaling.</p></div>
+</details>
+<details class="iq-item reveal" id="iq-interview-03">
+  <summary><span class="iq-num">03</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--trap">Cost</span><span class="iq-q">Token volume is stable but spend rose. What do you inspect?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>Check the input and output mix, model routing, failed calls, retry counts, cache hits and extra tools. Compare costs per completed ticket using the same time window.</p></div>
+</details>
+<details class="iq-item reveal" id="iq-interview-04">
+  <summary><span class="iq-num">04</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--scenario">Incident</span><span class="iq-q">What would you record to investigate a wrong answer?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>Use a request ID, prompt and model versions, allowed source IDs and revisions, tool decisions and timing. Keep raw sensitive text out of routine logs. Reproduce with a sanitized case and check whether the problem began in retrieval, generation or rendering.</p></div>
+</details>
+</section>
+<p class="diagram-cap">Further reading · <a href="https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html">OWASP prompt injection prevention</a></p>
+<nav class="lesson-nav" aria-label="Lesson navigation"><a href="ai-agents.html">← Tools and agents</a><a href="ai-advanced.html">Next · Beyond text chat →</a></nav>
+</main>
+<footer class="site-foot">Security and operations · <a href="ai-roadmap.html#production">Back to the AI path</a></footer>
+<script src="search-index.js"></script>
+<script src="aws-search-index.js"></script>
+<script src="site-search.js"></script>
+<script src="ai-notes.js"></script>
+</body>
+</html>

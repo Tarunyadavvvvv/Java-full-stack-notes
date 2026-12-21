@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>First Spring Boot service — Java developer notes</title>
+<link rel="stylesheet" href="ai-notes.css">
+</head>
+<body>
+<noscript><style>.reveal{opacity:1 !important;transform:none !important;}</style></noscript>
+
+<header class="topnav">
+  <div class="topnav__inner">
+    <a class="wordmark" href="ai-roadmap.html#java"><span class="wordmark__mark">AI</span>Spring Boot AI</a>
+    <div class="site-search" id="siteSearch">
+      <div class="site-search__box">
+        <svg class="site-search__icon" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="m21 21-4.3-4.3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <input type="text" class="site-search__input" id="siteSearchInput" placeholder="Search any topic or question…" autocomplete="off" aria-label="Search notes" aria-expanded="false" aria-controls="siteSearchResults">
+        <span class="site-search__kbd">/</span>
+      </div>
+      <div class="site-search__results" id="siteSearchResults"></div>
+    </div>
+    <nav class="navlinks">
+      <a class="navlink" href="ai-roadmap.html#java">← AI path</a>
+      <div class="contents" id="contents">
+        <button class="contents-btn" id="contentsBtn" aria-expanded="false" aria-controls="contentsPanel">
+          Contents
+          <svg viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="contents-panel" id="contentsPanel">
+<div class="contents-col">
+  <a class="contents-link" href="#boundary"><span class="code">01</span>What belongs in Java?</a>
+  <a class="contents-link" href="#service"><span class="code">02</span>Make the first HTTP call</a>
+  <a class="contents-link" href="#deadlines"><span class="code">03</span>How long can the caller wait?</a>
+  <a class="contents-link" href="#lab"><span class="code">04</span>Test the failure path</a>
+  <a class="contents-link" href="#practice"><span class="code">05</span>Interview practice</a>
+</div>
+        </div>
+      </div>
+    </nav>
+  </div>
+</header>
+<section class="site-hero reveal">
+  <span class="eyebrow-chip"><span class="n">★</span> Foundations · Stop 02</span>
+  <h1>Your first <em>Spring Boot AI service.</em></h1>
+  <p class="lede">A customer writes “I was charged twice.” Give the support agent a suggested acknowledgment. If the model is slow, the original ticket must still be available.</p>
+  <div class="site-stats"><div class="stat"><div class="n">5</div><div class="l">Chapters</div></div>
+<div class="stat"><div class="n">4</div><div class="l">Practice questions</div></div>
+<div class="stat"><div class="n">02 / 09</div><div class="l">AI path</div></div></div>
+</section>
+<main class="shell">
+<section id="boundary">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">01</span> Foundations</span>
+    <h2>What belongs in Java?</h2>
+    <p class="lede">A draft is optional. Saving a customer’s complaint is essential.</p>
+  </div>
+<div class="panel diagram-panel reveal">
+  <div class="soft-flow">
+    <div class="soft-node"><b>Ticket API</b><span>Save ticket first</span></div>
+    <svg class="soft-arrow" viewBox="0 0 44 24"><path d="M2 12h34m0 0-8-7m8 7-8 7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="soft-node is-accent"><b>Draft endpoint</b><span>Send minimal text</span></div>
+    <svg class="soft-arrow" viewBox="0 0 44 24"><path d="M2 12h34m0 0-8-7m8 7-8 7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="soft-node"><b>Model</b><span>Suggest wording</span></div>
+    <svg class="soft-arrow" viewBox="0 0 44 24"><path d="M2 12h34m0 0-8-7m8 7-8 7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="soft-node"><b>Agent</b><span>Review before sending</span></div>
+  </div>
+  <p class="diagram-cap">The ticket remains in the queue even if drafting fails. The example below implements the draft endpoint.</p>
+</div>
+<p>Imagine holding a database transaction open while a model takes 12 seconds to answer. Other requests wait for those database connections. Commit the ticket first. Let the support screen request a draft separately. For background drafts, put the ticket ID on a queue after a reliable handoff.</p>
+<p>Use a small interface such as <code>Draft suggest(Ticket ticket)</code> when you need to swap providers. The adapter translates one provider’s response into a state your UI understands. Keep order lookup and refund permissions in separate Java services.</p>
+</section>
+
+<section id="service">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">02</span> Foundations</span>
+    <h2>Make the first HTTP call</h2>
+    <p class="lede">This local exercise uses Java 17, Spring Boot 3.5 with Spring Web, and a running Ollama server. Use a text chat model already installed on that server.</p>
+  </div>
+<p>Create a Spring Boot project with the main application in package <code>example</code>. Put the controller below in the same package. Run <code>ollama list</code> to find an installed model name, then set <code>triage.model</code> in <code>application.properties</code> to that name. Use synthetic tickets for the exercise.</p>
+<div class="code-window reveal">
+  <div class="code-window__bar"><span class="d"></span><span class="d"></span><span class="d"></span><span class="fname">DraftController.java</span></div>
+  <pre><code>package example;
+
+import java.net.http.HttpClient;
+import java.time.Duration;
+import java.util.List;
+import java.util.Map;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.client.JdkClientHttpRequestFactory;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientException;
+
+@RestController
+public class DraftController {
+    record Ticket(String text) {}
+    record Message(String role, String content) {}
+    record Result(Message message, boolean done, String done_reason) {}
+    record Draft(String state, String text) {}
+
+    private final RestClient client;
+    private final String model;
+
+    public DraftController(@Value("${triage.model}") String model) {
+        this.model = model;
+        var http = HttpClient.newBuilder()
+            .connectTimeout(Duration.ofSeconds(2)).build();
+        var factory = new JdkClientHttpRequestFactory(http);
+        factory.setReadTimeout(Duration.ofSeconds(20));
+        client = RestClient.builder().baseUrl("http://127.0.0.1:11434")
+            .requestFactory(factory).build();
+    }
+
+    @PostMapping("/draft")
+    Draft draft(@RequestBody Ticket ticket) {
+        var review = new Draft("MANUAL_REVIEW", "");
+        if (ticket.text() == null || ticket.text().isBlank()
+                || ticket.text().length() &gt; 2000) return review;
+        var messages = List.of(
+            new Message("system", "Draft a short acknowledgment. "
+                + "Do not claim a refund was issued."),
+            new Message("user", ticket.text()));
+        try {
+            Result result = client.post().uri("/api/chat")
+                .body(Map.of("model", model, "messages", messages,
+                             "stream", false, "options", Map.of("num_predict", 128)))
+                .retrieve().body(Result.class);
+            if (result == null || !result.done()
+                    || !"stop".equals(result.done_reason())
+                    || result.message() == null) return review;
+            String text = result.message().content();
+            return text == null || text.isBlank() ? review
+                : new Draft("NEEDS_APPROVAL", text);
+        } catch (RestClientException failure) {
+            return review;
+        }
+    }
+}</code></pre>
+</div>
+<p>The outer JSON contains a message object. The draft lives in <code>message.content</code>. Setting <code>stream</code> to false asks for one response. A missing answer, an unexpected stop reason or an HTTP client failure sends the ticket back to the human queue.</p>
+<div class="code-window reveal">
+  <div class="code-window__bar"><span class="d"></span><span class="d"></span><span class="d"></span><span class="fname">PowerShell · start the app first, then send a test ticket</span></div>
+  <pre><code>Invoke-RestMethod -Method Post -Uri http://localhost:8080/draft `
+  -ContentType 'application/json' `
+  -Body '{"text":"I was charged twice. Can someone check?"}'</code></pre>
+</div>
+<p>Expect <code>NEEDS_APPROVAL</code> and variable wording when the model finishes normally. With the local model server unavailable, expect <code>MANUAL_REVIEW</code> and empty text. A draft may still be wrong. Display it as plain text in a review screen.</p>
+<div class="callout callout--warn reveal"><div class="callout__icon" aria-hidden="true">!</div><div class="callout__body"><b class="h">Local exercise</b><p>The sample has no login, persistent queue or delivery endpoint. In a deployed service, load the ticket by ID after checking ownership. Limit request bytes before parsing, record failure categories without ticket text and keep the model endpoint in trusted configuration.</p></div></div>
+</section>
+
+<section id="deadlines">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">03</span> Foundations</span>
+    <h2>How long can the caller wait?</h2>
+    <p class="lede">The example gives a local model time to warm up. A live support screen needs its own measured time budget.</p>
+  </div>
+<p>The connection timeout limits connection setup. The read timeout limits waiting on the HTTP exchange. Neither accounts for every wait in the application. Track an end-to-end deadline including queueing, retries, parsing and returning the response.</p>
+<div class="tbl-wrap reveal"><table>
+<thead><tr><th>What happened</th><th>What Java should do</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td>Invalid input or credentials</td><td>Correct the request or configuration.</td><td>Repeating it will fail again.</td></tr>
+<tr><td>Rate limit (429)</td><td>Respect the suggested delay if the remaining time allows. Otherwise defer.</td><td>Immediate retries increase pressure.</td></tr>
+<tr><td>Timeout or temporary failure</td><td>Allow a bounded retry with a small randomized delay only for safe work.</td><td>The first call may still be running and billable.</td></tr>
+</tbody></table></div>
+<p>Suppose the screen allows 3 seconds. The first call used 2.4 seconds and the UI needs 0.3 seconds to finish. Only 0.3 seconds remain. A second attempt that normally takes a second cannot fit. Offer manual review and measure how often this happens.</p>
+<h3 class="sub" id="streaming">Would streaming help?</h3>
+<p>Streaming delivers small pieces while the model continues working. With Ollama’s streaming chat API, parse complete newline-delimited JSON records, accumulate message content and wait for the terminal record. HTTP chunks can split a record. To update a browser, a Spring MVC controller can relay text through server-sent events. Cancel upstream work when possible on disconnect. A partial draft should never appear as an approved answer.</p>
+<p>Measure time to first visible text and time to completion separately. For a short classification result, waiting for the complete JSON makes validation simpler.</p>
+</section>
+
+<section id="lab">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">04</span> Foundations</span>
+    <h2>Test the failure path</h2>
+    <p class="lede">Keep the endpoint predictable when the model behaves unpredictably.</p>
+  </div>
+<p>Use a stub to return a normal message, a blank message, a truncated response and a 503. Verify that only the complete nonblank message produces a draft. Pass a blank request and confirm the stub receives zero calls. Then send ten slow requests and watch the number of occupied threads. Set a concurrency limit before the model consumes every request thread.</p>
+</section>
+
+<section id="practice">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">05</span> Interview room</span>
+    <h2>Interview practice</h2>
+    <p class="lede">Answer out loud first. Explain your choice, one way it can fail and how you would check it.</p>
+  </div>
+<details class="iq-item reveal" id="iq-interview-01">
+  <summary><span class="iq-num">01</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--internals">Java</span><span class="iq-q">Why use RestClient here?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>The controller waits for one short reply. A synchronous client is easy to follow and test. For many concurrent streams I would consider WebClient and check that the rest of the path also avoids blocking.</p></div>
+</details>
+<details class="iq-item reveal" id="iq-interview-02">
+  <summary><span class="iq-num">02</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--tradeoff">Timeout</span><span class="iq-q">The client timed out. Did generation stop?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>The caller stopped waiting. The upstream server may still be working. I would propagate cancellation where supported, count timed-out calls and avoid an automatic second request unless it fits the deadline.</p></div>
+</details>
+<details class="iq-item reveal" id="iq-interview-03">
+  <summary><span class="iq-num">03</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--trap">Reliability</span><span class="iq-q">The model provider has a 20-minute outage. What does support see?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>Ticket submission continues. A circuit breaker temporarily skips calls after repeated failures. Agents see the original text and a manual reply option. A few trial calls check for recovery before we resume normal traffic.</p></div>
+</details>
+<details class="iq-item reveal" id="iq-interview-04">
+  <summary><span class="iq-num">04</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--scenario">Testing</span><span class="iq-q">How would you test an endpoint whose wording changes?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>Stub the provider for repeatable transport and parsing tests. Separately evaluate real responses for unsupported claims, helpfulness and privacy across a fixed set of tickets. Exact string matching would reject many useful drafts.</p></div>
+</details>
+</section>
+<p class="diagram-cap">Further reading · <a href="https://docs.spring.io/spring-framework/reference/integration/rest-clients.html">Spring REST clients</a> · <a href="https://docs.ollama.com/api/chat">Ollama chat API</a> · <a href="https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-ann-async.html">Spring MVC streaming</a></p>
+<nav class="lesson-nav" aria-label="Lesson navigation"><a href="ai-foundations.html">← AI from zero</a><a href="ai-prompts.html">Next · Prompts and conversation →</a></nav>
+</main>
+<footer class="site-foot">First Spring Boot service · <a href="ai-roadmap.html#java">Back to the AI path</a></footer>
+<script src="search-index.js"></script>
+<script src="aws-search-index.js"></script>
+<script src="site-search.js"></script>
+<script src="ai-notes.js"></script>
+</body>
+</html>

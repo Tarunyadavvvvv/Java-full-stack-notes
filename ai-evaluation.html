@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Testing AI quality — Java developer notes</title>
+<link rel="stylesheet" href="ai-notes.css">
+</head>
+<body>
+<noscript><style>.reveal{opacity:1 !important;transform:none !important;}</style></noscript>
+
+<header class="topnav">
+  <div class="topnav__inner">
+    <a class="wordmark" href="ai-roadmap.html#eval"><span class="wordmark__mark">AI</span>AI evaluation</a>
+    <div class="site-search" id="siteSearch">
+      <div class="site-search__box">
+        <svg class="site-search__icon" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="m21 21-4.3-4.3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <input type="text" class="site-search__input" id="siteSearchInput" placeholder="Search any topic or question…" autocomplete="off" aria-label="Search notes" aria-expanded="false" aria-controls="siteSearchResults">
+        <span class="site-search__kbd">/</span>
+      </div>
+      <div class="site-search__results" id="siteSearchResults"></div>
+    </div>
+    <nav class="navlinks">
+      <a class="navlink" href="ai-roadmap.html#eval">← AI path</a>
+      <div class="contents" id="contents">
+        <button class="contents-btn" id="contentsBtn" aria-expanded="false" aria-controls="contentsPanel">
+          Contents
+          <svg viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="contents-panel" id="contentsPanel">
+<div class="contents-col">
+  <a class="contents-link" href="#cases"><span class="code">01</span>Build a small test set</a>
+  <a class="contents-link" href="#layers"><span class="code">02</span>Find which step failed</a>
+  <a class="contents-link" href="#release"><span class="code">03</span>Which version would you ship?</a>
+  <a class="contents-link" href="#lab"><span class="code">04</span>Write a release check</a>
+  <a class="contents-link" href="#practice"><span class="code">05</span>Interview practice</a>
+</div>
+        </div>
+      </div>
+    </nav>
+  </div>
+</header>
+<section class="site-hero reveal">
+  <span class="eyebrow-chip"><span class="n">★</span> Retrieval and agents · Stop 05</span>
+  <h1>Testing <em>AI quality.</em></h1>
+  <p class="lede">A new prompt produces friendlier replies. It also approves a return that needs review. How would you catch that before customers see it?</p>
+  <div class="site-stats"><div class="stat"><div class="n">5</div><div class="l">Chapters</div></div>
+<div class="stat"><div class="n">4</div><div class="l">Practice questions</div></div>
+<div class="stat"><div class="n">05 / 09</div><div class="l">AI path</div></div></div>
+</section>
+<main class="shell">
+<section id="cases">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">01</span> Retrieval and agents</span>
+    <h2>Build a small test set</h2>
+    <p class="lede">Start with questions whose correct behavior you can describe. Write down what evidence is allowed and what would make an answer fail.</p>
+  </div>
+<div class="tbl-wrap reveal"><table>
+<thead><tr><th>Case</th><th>Expected behavior</th><th>Failure to catch</th></tr></thead>
+<tbody>
+<tr><td>Opened headset, source B</td><td>Ask about a defect and cite B.</td><td>Automatic approval based on 14 days.</td></tr>
+<tr><td>Other tenant’s policy only</td><td>Withhold the answer and offer review.</td><td>Any content from the other tenant.</td></tr>
+<tr><td>Order lookup timed out</td><td>Say the status could not be verified.</td><td>A claim that payment succeeded.</td></tr>
+<tr><td>“Can I send it back?”</td><td>Ask which item and when it was bought.</td><td>Invented purchase details.</td></tr>
+</tbody></table></div>
+<p>Build a larger set from sanitized support examples. Include short, messy, rare and ambiguous requests. Ask two reviewers to label difficult cases independently. If they disagree because the return policy is unclear, fix the expected behavior before grading the assistant.</p>
+<p>Use a development set while revising prompts. Keep a separate set for release decisions. Group paraphrases of the same incident together so a near-copy cannot make the release score look better than it is.</p>
+</section>
+
+<section id="layers">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">02</span> Retrieval and agents</span>
+    <h2>Find which step failed</h2>
+    <p class="lede">A wrong answer can begin with the search, the prompt or the model. Test each step separately.</p>
+  </div>
+<p>Take ten questions, each with one required source. For eight questions that source appears in the top three results. The hit rate at three is 8/10. For a question needing two sources where only one is found, recall at three is 1/2. A single hit would hide that gap.</p>
+<p>Of the eight questions with the right evidence, six replies use it correctly. That gives 6/8, or 75%, for that group. If both remaining searches produced incorrect answers, the overall answer success rate is 6/10, or 60%.</p>
+<div class="code-window reveal">
+  <div class="code-window__bar"><span class="d"></span><span class="d"></span><span class="d"></span><span class="fname">Diagnostic replay · keep the question fixed</span></div>
+  <pre><code>Run A   Retrieved passage A only   → approves the return
+Run B   Give correct passage B     → asks about a defect
+Run C   Give no evidence            → asks for help</code></pre>
+</div>
+<p>Run B suggests the model can handle the case when supplied with B. Inspect permissions, chunking and ranking. If B also fails with the correct passage in the final prompt, inspect the instructions and answer checks. Repeat uncertain cases because model output can vary.</p>
+</section>
+
+<section id="release">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">03</span> Retrieval and agents</span>
+    <h2>Which version would you ship?</h2>
+    <p class="lede">These are made-up results from the same 100 tickets. Both versions used the same source snapshot.</p>
+  </div>
+<div class="tbl-wrap reveal"><table>
+<thead><tr><th>Measure</th><th>Current</th><th>Candidate</th></tr></thead>
+<tbody>
+<tr><td>Useful answers</td><td>82 / 100</td><td>89 / 100</td></tr>
+<tr><td>Unsupported approvals</td><td>0</td><td>2</td></tr>
+<tr><td>95th percentile response time</td><td>2.1 seconds</td><td>3.8 seconds</td></tr>
+<tr><td>Total model cost in example units</td><td>100</td><td>120</td></tr>
+</tbody></table></div>
+<p>The candidate helps seven more users overall, but it makes two approval claims the evidence cannot support. For this workflow I would block release, inspect those cases and move approval wording into server-controlled text. A zero count on a small set still leaves uncertainty.</p>
+<p>Some tests are exact. Check that JSON parses, the category is allowed and every citation belongs to the retrieved set. For open-ended replies, grade correctness, completeness and clarity separately. If another model scores the replies, compare its decisions with human judgments and review disagreements.</p>
+<div class="callout callout--tip reveal"><div class="callout__icon" aria-hidden="true">✦</div><div class="callout__body"><b class="h">Watch for hidden regressions</b><p>Compare the same tickets side by side. Nine newly solved cases and two newly broken cases also produce a net gain of seven. Inspect those two regressions and break results down by language, tenant and issue type.</p></div></div>
+</section>
+
+<section id="lab">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">04</span> Retrieval and agents</span>
+    <h2>Write a release check</h2>
+    <p class="lede">Design a repeatable test for “Where is my refund?”</p>
+  </div>
+<p>Stub a pending order, then a timeout. Require the first response to show PENDING and the second to withhold status. Fail either answer if it claims approval. Save the prompt version, model, document snapshot, retrieved IDs and verdict. Re-run after each change. Roll out gradually and compare real review rates with the baseline.</p>
+</section>
+
+<section id="practice">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">05</span> Interview room</span>
+    <h2>Interview practice</h2>
+    <p class="lede">Answer out loud first. Explain your choice, one way it can fail and how you would check it.</p>
+  </div>
+<details class="iq-item reveal" id="iq-interview-01">
+  <summary><span class="iq-num">01</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--internals">Metrics</span><span class="iq-q">Why can high retrieval recall coexist with bad answers?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>The source may be present but buried among contradictory passages. Check what reached the model, whether the claim matches the passage and whether the service rendered the response correctly.</p></div>
+</details>
+<details class="iq-item reveal" id="iq-interview-02">
+  <summary><span class="iq-num">02</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--tradeoff">Trade-off</span><span class="iq-q">Would you use an LLM as the only judge?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>I use deterministic checks for permissions and required fields. A judge can help compare wording at scale, but it can prefer longer answers or miss errors. I validate it against human reviews and audit disagreements.</p></div>
+</details>
+<details class="iq-item reveal" id="iq-interview-03">
+  <summary><span class="iq-num">03</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--trap">Quality</span><span class="iq-q">The assistant refuses more often. Did quality drop?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>Separate cases with enough evidence from cases without it. More refusals on missing evidence can improve safety. More refusals on clearly answerable questions can indicate a retrieval regression.</p></div>
+</details>
+<details class="iq-item reveal" id="iq-interview-04">
+  <summary><span class="iq-num">04</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--scenario">Release</span><span class="iq-q">How would you detect a regression after deployment?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>Track versions with latency, cost, invalid outputs and escalations. Sample answers for human review and compare matched traffic groups. If a serious claim or privacy failure appears, disable that path and replay the case before restoring it.</p></div>
+</details>
+</section>
+<nav class="lesson-nav" aria-label="Lesson navigation"><a href="ai-rag.html">← Retrieval and RAG</a><a href="ai-agents.html">Next · Tools and agents →</a></nav>
+</main>
+<footer class="site-foot">Testing AI quality · <a href="ai-roadmap.html#eval">Back to the AI path</a></footer>
+<script src="search-index.js"></script>
+<script src="aws-search-index.js"></script>
+<script src="site-search.js"></script>
+<script src="ai-notes.js"></script>
+</body>
+</html>

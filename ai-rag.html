@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Retrieval and RAG — Java developer notes</title>
+<link rel="stylesheet" href="ai-notes.css">
+</head>
+<body>
+<noscript><style>.reveal{opacity:1 !important;transform:none !important;}</style></noscript>
+
+<header class="topnav">
+  <div class="topnav__inner">
+    <a class="wordmark" href="ai-roadmap.html#rag"><span class="wordmark__mark">AI</span>Retrieval &amp; RAG</a>
+    <div class="site-search" id="siteSearch">
+      <div class="site-search__box">
+        <svg class="site-search__icon" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="m21 21-4.3-4.3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <input type="text" class="site-search__input" id="siteSearchInput" placeholder="Search any topic or question…" autocomplete="off" aria-label="Search notes" aria-expanded="false" aria-controls="siteSearchResults">
+        <span class="site-search__kbd">/</span>
+      </div>
+      <div class="site-search__results" id="siteSearchResults"></div>
+    </div>
+    <nav class="navlinks">
+      <a class="navlink" href="ai-roadmap.html#rag">← AI path</a>
+      <div class="contents" id="contents">
+        <button class="contents-btn" id="contentsBtn" aria-expanded="false" aria-controls="contentsPanel">
+          Contents
+          <svg viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="contents-panel" id="contentsPanel">
+<div class="contents-col">
+  <a class="contents-link" href="#sources"><span class="code">01</span>Which source can answer?</a>
+  <a class="contents-link" href="#indexing"><span class="code">02</span>Turn a document into searchable pieces</a>
+  <a class="contents-link" href="#evidence"><span class="code">03</span>What if the top result is wrong?</a>
+  <a class="contents-link" href="#lab"><span class="code">04</span>Trace a stale answer</a>
+  <a class="contents-link" href="#practice"><span class="code">05</span>Interview practice</a>
+</div>
+        </div>
+      </div>
+    </nav>
+  </div>
+</header>
+<section class="site-hero reveal">
+  <span class="eyebrow-chip"><span class="n">★</span> Retrieval and agents · Stop 04</span>
+  <h1>Finding evidence <em>with RAG.</em></h1>
+  <p class="lede">“Can I return an opened headset after 12 days?” A general model has no reason to know your store’s current policy. Give it the right paragraph and a way to say when the answer is missing.</p>
+  <div class="site-stats"><div class="stat"><div class="n">5</div><div class="l">Chapters</div></div>
+<div class="stat"><div class="n">4</div><div class="l">Practice questions</div></div>
+<div class="stat"><div class="n">04 / 09</div><div class="l">AI path</div></div></div>
+</section>
+<main class="shell">
+<section id="sources">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">01</span> Retrieval and agents</span>
+    <h2>Which source can answer?</h2>
+    <p class="lede">Retrieval-augmented generation (RAG) means finding relevant material first and giving it to a model while it drafts an answer.</p>
+  </div>
+<div class="tbl-wrap reveal"><table>
+<thead><tr><th>Customer asks</th><th>Use</th><th>Reason</th></tr></thead>
+<tbody>
+<tr><td>What is your return window?</td><td>Published policy for this region</td><td>It applies to many customers and changes over time.</td></tr>
+<tr><td>Did my refund go through?</td><td>Authorized order API</td><td>Only live order data can confirm a particular transaction.</td></tr>
+<tr><td>Can you approve my return?</td><td>Server-side policy and approval workflow</td><td>A document excerpt alone cannot authorize a change.</td></tr>
+</tbody></table></div>
+<div class="panel diagram-panel reveal">
+  <div class="soft-flow">
+    <div class="soft-node"><b>Ask</b><span>User and region</span></div>
+    <svg class="soft-arrow" viewBox="0 0 44 24"><path d="M2 12h34m0 0-8-7m8 7-8 7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="soft-node is-accent"><b>Search</b><span>Allowed passages</span></div>
+    <svg class="soft-arrow" viewBox="0 0 44 24"><path d="M2 12h34m0 0-8-7m8 7-8 7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="soft-node"><b>Draft</b><span>Cite passage IDs</span></div>
+    <svg class="soft-arrow" viewBox="0 0 44 24"><path d="M2 12h34m0 0-8-7m8 7-8 7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="soft-node"><b>Verify</b><span>Check the claim</span></div>
+  </div>
+  <p class="diagram-cap">The same question can have different answers for two regions. Resolve the region and access rights before searching.</p>
+</div>
+</section>
+
+<section id="indexing">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">02</span> Retrieval and agents</span>
+    <h2>Turn a document into searchable pieces</h2>
+    <p class="lede">Imagine a policy with separate sections on time limits, damaged goods and exceptions. A chunk is one piece that can be retrieved on its own.</p>
+  </div>
+<p>Split around headings and keep an exception beside the rule it changes. Store the source ID, heading, tenant, access group, effective date, version and page with each piece. When a document is replaced, remove old chunks from active retrieval and invalidate cached answers that cite them.</p>
+<p>An embedding model turns a passage into a list of numbers. Similar meanings often produce similar directions. Embed the question using a compatible model. A vector index helps find nearby passages without comparing every document one by one.</p>
+<div class="code-window reveal">
+  <div class="code-window__bar"><span class="d"></span><span class="d"></span><span class="d"></span><span class="fname">Toy vectors · already normalized to length 1</span></div>
+  <pre><code>Question   "When can I send this back?"   [1.0, 0.0]
+Returns    "Return window"                [0.8, 0.6]
+Shipping   "Dispatch time"                [0.0, 1.0]
+
+Cosine similarity for these unit vectors
+Returns    1 × 0.8 + 0 × 0.6 = 0.8
+Shipping   1 × 0.0 + 0 × 1.0 = 0.0</code></pre>
+</div>
+<p>For general vectors, divide the dot product by the product of their lengths. Here the returns passage ranks higher. A similarity of 0.8 says nothing about an 80% chance of eligibility. Use keyword search too when exact IDs like ERR-417 matter. Combining both approaches is called hybrid search.</p>
+</section>
+
+<section id="evidence">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">03</span> Retrieval and agents</span>
+    <h2>What if the top result is wrong?</h2>
+    <p class="lede">A search engine can find a rule that sounds right and still miss the exception.</p>
+  </div>
+<div class="tbl-wrap reveal"><table>
+<thead><tr><th>Candidate</th><th>Example policy text</th><th>Decision</th></tr></thead>
+<tbody>
+<tr><td>A · current, correct store</td><td>Unopened accessories can be returned within 14 days.</td><td>Useful but does not answer the opened case.</td></tr>
+<tr><td>B · current, correct store</td><td>Opened headsets require a defect assessment.</td><td>Use B and ask whether there is a defect.</td></tr>
+<tr><td>C · different tenant</td><td>Any headset may be returned within 30 days.</td><td>Exclude before sending evidence to the model.</td></tr>
+</tbody></table></div>
+<p>Start with a small number of candidates, often called top-k. A reranker can compare the whole question against each candidate to choose the best few. More passages may improve coverage but also add delay and irrelevant text. Tune k using real questions.</p>
+<p>Ask the model to cite IDs from the supplied set. Java checks each ID against the allowed results and builds the link from stored metadata. Then check that the passage actually supports the statement. A real link to A still fails to support approval for an opened headset.</p>
+<div class="callout callout--warn reveal"><div class="callout__icon" aria-hidden="true">!</div><div class="callout__body"><b class="h">When evidence is missing</b><p>If only A is available, say “I found the rule for unopened items. I need the opened-item policy to confirm this.” Offer review. Guessing a 14-day approval would hide the retrieval failure.</p></div></div>
+</section>
+
+<section id="lab">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">04</span> Retrieval and agents</span>
+    <h2>Trace a stale answer</h2>
+    <p class="lede">Yesterday the policy changed from 30 days to 14. The assistant still says 30.</p>
+  </div>
+<p>Record the source version used by the answer. If retrieval returned yesterday’s version, check ingestion, date filters and cache invalidation. If it returned the latest version, inspect the prompt and citations. If the answer was served without retrieval, check the answer cache first. Re-run the question for both tenants and verify the source IDs.</p>
+</section>
+
+<section id="practice">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">05</span> Interview room</span>
+    <h2>Interview practice</h2>
+    <p class="lede">Answer out loud first. Explain your choice, one way it can fail and how you would check it.</p>
+  </div>
+<details class="iq-item reveal" id="iq-interview-01">
+  <summary><span class="iq-num">01</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--internals">Architecture</span><span class="iq-q">Would you fine-tune the model whenever the policy changes?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>I would update the searchable policy, verify the index version and test the changed rule. Fine-tuning may help repeated behavior such as formatting. It makes a poor update path for a policy that changes frequently.</p></div>
+</details>
+<details class="iq-item reveal" id="iq-interview-02">
+  <summary><span class="iq-num">02</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--tradeoff">Chunking</span><span class="iq-q">How would you choose chunk size?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>Start at meaningful headings. If answers miss exceptions, keep related paragraphs together or fetch neighboring text. If unrelated rules dominate, split smaller. Compare evidence coverage, latency and token use on the same questions.</p></div>
+</details>
+<details class="iq-item reveal" id="iq-interview-03">
+  <summary><span class="iq-num">03</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--trap">Privacy</span><span class="iq-q">Why not search everything and filter the answer afterward?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>Restricted text could already have entered the model context or logs. Derive filters from the authenticated identity, enforce them during retrieval and recheck permissions before displaying citations.</p></div>
+</details>
+<details class="iq-item reveal" id="iq-interview-04">
+  <summary><span class="iq-num">04</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--scenario">Debugging</span><span class="iq-q">Retrieval found B. Why did the model still say yes?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>Check whether B survived reranking and context trimming. If it reached the prompt, compare the answer with B. Add a regression case for unsupported approval and return a review state when evidence conflicts.</p></div>
+</details>
+</section>
+<p class="diagram-cap">Further reading · <a href="https://docs.aws.amazon.com/bedrock/latest/userguide/kb-test-config.html">Amazon Bedrock retrieval filters and query options</a></p>
+<nav class="lesson-nav" aria-label="Lesson navigation"><a href="ai-prompts.html">← Prompts and conversation</a><a href="ai-evaluation.html">Next · Testing AI quality →</a></nav>
+</main>
+<footer class="site-foot">Retrieval and RAG · <a href="ai-roadmap.html#rag">Back to the AI path</a></footer>
+<script src="search-index.js"></script>
+<script src="aws-search-index.js"></script>
+<script src="site-search.js"></script>
+<script src="ai-notes.js"></script>
+</body>
+</html>

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Beyond text chat — Java developer notes</title>
+<link rel="stylesheet" href="ai-notes.css">
+</head>
+<body>
+<noscript><style>.reveal{opacity:1 !important;transform:none !important;}</style></noscript>
+
+<header class="topnav">
+  <div class="topnav__inner">
+    <a class="wordmark" href="ai-roadmap.html#advanced"><span class="wordmark__mark">AI</span>Beyond text</a>
+    <div class="site-search" id="siteSearch">
+      <div class="site-search__box">
+        <svg class="site-search__icon" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="m21 21-4.3-4.3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <input type="text" class="site-search__input" id="siteSearchInput" placeholder="Search any topic or question…" autocomplete="off" aria-label="Search notes" aria-expanded="false" aria-controls="siteSearchResults">
+        <span class="site-search__kbd">/</span>
+      </div>
+      <div class="site-search__results" id="siteSearchResults"></div>
+    </div>
+    <nav class="navlinks">
+      <a class="navlink" href="ai-roadmap.html#advanced">← AI path</a>
+      <div class="contents" id="contents">
+        <button class="contents-btn" id="contentsBtn" aria-expanded="false" aria-controls="contentsPanel">
+          Contents
+          <svg viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="contents-panel" id="contentsPanel">
+<div class="contents-col">
+  <a class="contents-link" href="#approach"><span class="code">01</span>Choose the smallest useful change</a>
+  <a class="contents-link" href="#receipt"><span class="code">02</span>From photo to verified order</a>
+  <a class="contents-link" href="#selection"><span class="code">03</span>Which model earns its cost?</a>
+  <a class="contents-link" href="#lab"><span class="code">04</span>Test the cases that hurt</a>
+  <a class="contents-link" href="#practice"><span class="code">05</span>Interview practice</a>
+</div>
+        </div>
+      </div>
+    </nav>
+  </div>
+</header>
+<section class="site-hero reveal">
+  <span class="eyebrow-chip"><span class="n">★</span> Production AI · Stop 08</span>
+  <h1>Beyond <em>text chat.</em></h1>
+  <p class="lede">A customer attaches a photo of a faded receipt. The agent needs the order number and a reliable way to look it up. Is a larger model the next step?</p>
+  <div class="site-stats"><div class="stat"><div class="n">5</div><div class="l">Chapters</div></div>
+<div class="stat"><div class="n">4</div><div class="l">Practice questions</div></div>
+<div class="stat"><div class="n">08 / 09</div><div class="l">AI path</div></div></div>
+</section>
+<main class="shell">
+<section id="approach">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">01</span> Production AI</span>
+    <h2>Choose the smallest useful change</h2>
+    <p class="lede">First identify the failure. Missing information, ambiguous instructions and unreadable images need different fixes.</p>
+  </div>
+<div class="tbl-wrap reveal"><table>
+<thead><tr><th>Observed problem</th><th>First experiment</th><th>Trade-off</th></tr></thead>
+<tbody>
+<tr><td>Wrong JSON field names</td><td>Constrain output and validate it.</td><td>A valid shape can still contain wrong values.</td></tr>
+<tr><td>Old return policy</td><td>Retrieve the current policy.</td><td>Search quality and freshness now matter.</td></tr>
+<tr><td>No live order status</td><td>Call an authorized read tool.</td><td>The service must handle timeouts.</td></tr>
+<tr><td>Inconsistent labels despite clear examples</td><td>Evaluate fine-tuning on reviewed labels.</td><td>Training and maintaining another model costs time.</td></tr>
+<tr><td>Totals appear in different parts of a receipt</td><td>Compare text extraction with a vision model.</td><td>Images can contain sensitive details and consume more resources.</td></tr>
+</tbody></table></div>
+<p>Fine-tuning changes learned parameters using examples. It can help the model apply a stable labeling convention. It takes more work to update than an instruction. Compare the tuned model with the same base model using a strong prompt and a held-out set. Include new stores and unfamiliar receipt layouts.</p>
+</section>
+
+<section id="receipt">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">02</span> Production AI</span>
+    <h2>From photo to verified order</h2>
+    <p class="lede">Optical character recognition (OCR) extracts text from an image. A multimodal model can also use layout and visual context to propose which text belongs to which field.</p>
+  </div>
+<div class="panel diagram-panel reveal">
+  <div class="soft-flow">
+    <div class="soft-node"><b>Upload</b><span>Check type and size</span></div>
+    <svg class="soft-arrow" viewBox="0 0 44 24"><path d="M2 12h34m0 0-8-7m8 7-8 7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="soft-node is-accent"><b>Extract</b><span>Read candidate fields</span></div>
+    <svg class="soft-arrow" viewBox="0 0 44 24"><path d="M2 12h34m0 0-8-7m8 7-8 7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="soft-node"><b>Verify</b><span>Match owned order</span></div>
+    <svg class="soft-arrow" viewBox="0 0 44 24"><path d="M2 12h34m0 0-8-7m8 7-8 7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="soft-node"><b>Review</b><span>Ask when uncertain</span></div>
+  </div>
+  <p class="diagram-cap">Treat an uploaded image as customer-supplied data. A printed instruction on a receipt must never grant a tool permission.</p>
+</div>
+<div class="code-window reveal">
+  <div class="code-window__bar"><span class="d"></span><span class="d"></span><span class="d"></span><span class="fname">Proposed extraction · synthetic receipt</span></div>
+  <pre><code>{
+  "orderId": "O-1048",
+  "amountMinor": 129900,
+  "currency": "INR",
+  "purchaseDate": null
+}</code></pre>
+</div>
+<p>The amount represents ₹1,299.00 in paise. A null date means the date was unreadable. Keep it unknown. If the service finds O-1048 under the signed-in customer but its total is ₹129.90, do not silently move a decimal point. Ask for confirmation or a clearer image.</p>
+<p>Try OCR first for consistent printed forms. For side-by-side totals and discounts, compare a vision model using labeled examples. Check order ID, currency and amount separately. An average across all fields can hide a dangerous error in one identifier.</p>
+</section>
+
+<section id="selection">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">03</span> Production AI</span>
+    <h2>Which model earns its cost?</h2>
+    <p class="lede">Suppose 100 receipts contain 80 clean scans and 20 difficult photos. These are illustrative test results.</p>
+  </div>
+<div class="tbl-wrap reveal"><table>
+<thead><tr><th>Method</th><th>Clean scans correct</th><th>Difficult photos correct</th><th>Cost per receipt</th></tr></thead>
+<tbody>
+<tr><td>OCR + rules</td><td>79 / 80</td><td>10 / 20</td><td>1 unit</td></tr>
+<tr><td>Vision model</td><td>78 / 80</td><td>17 / 20</td><td>5 units</td></tr>
+</tbody></table></div>
+<p>Calling both for every receipt costs 600 units. Running OCR on all 100 and sending 20 flagged images to vision costs 200. That calculation only estimates spend. A real routing rule can miss difficult cases or flag easy ones. Replay the entire routing logic to measure how many errors actually escape.</p>
+<div class="callout callout--tip reveal"><div class="callout__icon" aria-hidden="true">✦</div><div class="callout__body"><b class="h">A useful interview distinction</b><p>A confidence value generated in a reply needs validation. Prefer checks you can verify, such as a matching order ID, a known currency and a consistent total. Route uncertain matches to an agent.</p></div></div>
+</section>
+
+<section id="lab">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">04</span> Production AI</span>
+    <h2>Test the cases that hurt</h2>
+    <p class="lede">Build five synthetic receipts with a clear ID, a blurred digit, a missing date, a conflicting amount and another customer’s order.</p>
+  </div>
+<p>Write the expected decision before running any model. Measure incorrect automatic matches and manual reviews separately. Then remove the lookup step on paper. Explain how a perfectly transcribed receipt can still belong to someone else.</p>
+</section>
+
+<section id="practice">
+  <div class="chapter-hero reveal">
+    <span class="eyebrow-chip"><span class="n">05</span> Interview room</span>
+    <h2>Interview practice</h2>
+    <p class="lede">Answer out loud first. Explain your choice, one way it can fail and how you would check it.</p>
+  </div>
+<details class="iq-item reveal" id="iq-interview-01">
+  <summary><span class="iq-num">01</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--internals">Model choice</span><span class="iq-q">How would you decide between a small model and a larger one?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>Compare them on the same real task and on its hardest cases. I measure verified accuracy, latency, cost and escalation rates. If a smaller model handles simple inputs reliably, I can reserve the larger one for cases a tested router identifies.</p></div>
+</details>
+<details class="iq-item reveal" id="iq-interview-02">
+  <summary><span class="iq-num">02</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--tradeoff">Trade-off</span><span class="iq-q">Can RAG and fine-tuning work together?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>Yes. A tuned model might learn a consistent format while retrieval provides the current policy. I would evaluate each change separately to see whether the extra complexity pays for itself.</p></div>
+</details>
+<details class="iq-item reveal" id="iq-interview-03">
+  <summary><span class="iq-num">03</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--trap">Reliability</span><span class="iq-q">The receipt says PAID. Can the assistant close a payment dispute?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>No. The image can be stale, altered or unrelated to this account. Verify ownership and current payment state in the trusted system, then apply the dispute workflow.</p></div>
+</details>
+<details class="iq-item reveal" id="iq-interview-04">
+  <summary><span class="iq-num">04</span><span class="iq-q-wrap"><span class="iq-tag iq-tag--scenario">Evaluation</span><span class="iq-q">Overall extraction accuracy improved. Why might release still be unsafe?</span></span><span class="iq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></summary>
+  <div class="iq-body"><p>An improvement on easy fields can hide wrong order matches. Inspect errors by field, store and image quality. Put stricter checks on any field that could direct an action to the wrong record.</p></div>
+</details>
+</section>
+<nav class="lesson-nav" aria-label="Lesson navigation"><a href="ai-production.html">← Security and operations</a><a href="ai-capstone.html">Next · Capstone and interviews →</a></nav>
+</main>
+<footer class="site-foot">Beyond text chat · <a href="ai-roadmap.html#advanced">Back to the AI path</a></footer>
+<script src="search-index.js"></script>
+<script src="aws-search-index.js"></script>
+<script src="site-search.js"></script>
+<script src="ai-notes.js"></script>
+</body>
+</html>
