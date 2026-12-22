@@ -250,6 +250,20 @@ tbody tr:hover{background:var(--surface-2);}
 .soft-arrow{flex:none;width:44px;height:24px;color:var(--muted);}
 .diagram-cap{font-size:.86rem;color:var(--muted);margin-top:.3rem;}
 
+/* Show one primitive per card on narrow screens. */
+@media(max-width:700px){
+  .primitives.tbl-wrap{background:none;box-shadow:none;overflow:visible}
+  .primitives table,.primitives tbody{display:block;min-width:0}
+  .primitives thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .primitives tbody tr{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:.65rem;padding:1rem;margin-bottom:.9rem;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);box-shadow:var(--shadow-sm)}
+  .primitives td{padding:0;min-width:0}
+  .primitives td:first-child code{font-size:1rem;font-weight:700}
+  .primitives td:nth-child(2){text-align:right;color:var(--ink-soft);font-size:.85rem}
+  .primitives td:nth-child(n+3){grid-column:1/-1}
+  .primitives td:last-child{border-top:1px solid var(--border);padding-top:.55rem;font-family:var(--font-mono);font-size:.85rem}
+  .primitives td:last-child::before{content:"Default";font-family:var(--font-body);color:var(--muted);margin-right:.75rem}
+}
+
 /* References in the stack and heap walkthrough */
 .memory-step{display:grid;grid-template-columns:1fr 1.25fr;gap:.7rem 2rem;align-items:center;padding:1.3rem 0;border-top:1px solid var(--border)}
 .memory-step h5{grid-column:1/-1;font-size:1rem;display:flex;gap:.6rem;align-items:center}
@@ -691,8 +705,8 @@ noscript .reveal{opacity:1;}
 
   <h3 class="sub reveal" id="primitive-types">Primitive types</h3>
   <p>Fields and array elements get the defaults below. Local variables must be assigned before you read them. For example, a new <code>int[3]</code> contains three zeros, but <code>int n; System.out.println(n);</code> fails to compile inside a method.</p>
-  <div class="tbl-wrap reveal">
-    <table>
+  <div class="tbl-wrap primitives">
+    <table aria-labelledby="primitive-types">
       <thead><tr><th>Type</th><th>Size</th><th>Range / notes</th><th>Default</th></tr></thead>
       <tbody>
         <tr><td><code>byte</code></td><td>8-bit</td><td>−128 to 127</td><td>0</td></tr>
