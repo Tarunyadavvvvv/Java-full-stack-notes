@@ -250,6 +250,15 @@ tbody tr:hover{background:var(--surface-2);}
 .soft-arrow{flex:none;width:44px;height:24px;color:var(--muted);}
 .diagram-cap{font-size:.86rem;color:var(--muted);margin-top:.3rem;}
 
+/* References in the stack and heap walkthrough */
+.memory-step{display:grid;grid-template-columns:1fr 1.25fr;gap:.7rem 2rem;align-items:center;padding:1.3rem 0;border-top:1px solid var(--border)}
+.memory-step h5{grid-column:1/-1;font-size:1rem;display:flex;gap:.6rem;align-items:center}
+.memory-step p{margin:0}
+.memory-links{display:grid;grid-template-columns:1fr auto 1fr;gap:.4rem .6rem;align-items:center;font: .84rem var(--font-mono)}
+.memory-links b{text-align:center;padding:.55rem;border-radius:var(--r-md);background:var(--tint);color:var(--accent-ink)}
+.memory-links .other-array{background:var(--surface-2);color:var(--ink)}
+@media(max-width:760px){.memory-step{grid-template-columns:1fr}.memory-links{font-size:.78rem;grid-template-columns:auto auto 1fr}}
+
 /* Java Fundamentals: compile and run */
 .java-step{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2.5rem;margin:1rem 0}
 .java-step .soft-node{min-width:0;position:relative}
@@ -601,7 +610,7 @@ noscript .reveal{opacity:1;}
   <p class="lede">Work through fourteen chapters from Java basics to JVM internals and design patterns. Predict the output before running each example, then use the quizzes and interview questions to test your reasoning.</p>
   <div class="site-stats">
     <div class="stat"><div class="n">14</div><div class="l">Chapters</div></div>
-    <div class="stat"><div class="n">34</div><div class="l">Code examples</div></div>
+    <div class="stat"><div class="n">38</div><div class="l">Code examples</div></div>
     <div class="stat"><div class="n">29</div><div class="l">Diagnostic checks</div></div>
     <div class="stat"><div class="n">28</div><div class="l">Interview deep-dives</div></div>
     <div class="stat"><div class="n">43</div><div class="l">Reference cards</div></div>
@@ -699,50 +708,146 @@ noscript .reveal{opacity:1;}
   </div>
 
   <h3 class="sub reveal" id="stack-vs-heap">Stack vs. heap</h3>
+  <p>Consider <code>int[] scores = {1};</code> inside <code>main</code>. There are two things to keep track of. The local variable <code>scores</code> holds a <strong>reference</strong> that tells Java which array to use. The array itself holds the number <code>1</code>.</p>
   <div class="duo reveal">
     <div class="panel">
-      <h4><span class="sw"></span>Stack — per thread</h4>
-      <ul>
-        <li>Local variables &amp; method frames</li>
-        <li>Fast, LIFO — popped when a method returns</li>
-        <li>Deep recursion → <code>StackOverflowError</code></li>
-      </ul>
+      <h4><span class="sw"></span>Stack · local variables</h4>
+      <p>Each thread has a stack. Each method call gets its own space on that stack, called a <strong>frame</strong>. The frame for <code>main</code> holds <code>scores</code>. Calling <code>change</code> creates another frame for its parameter.</p>
+      <p>When a method returns, its frame goes away. Too many nested calls can cause <code>StackOverflowError</code>.</p>
     </div>
     <div class="panel">
-      <h4><span class="sw"></span>Heap — shared</h4>
-      <ul>
-        <li>Objects and arrays in the JVM model</li>
-        <li>Shared across all threads</li>
-        <li>Managed entirely by the Garbage Collector</li>
-      </ul>
+      <h4><span class="sw"></span>Heap · objects and arrays</h4>
+      <p>The heap holds the array <code>[1]</code>. Two methods can use the same array if their variables hold references to it.</p>
+      <p>The array can outlive a method call. Once the array is unreachable, the garbage collector can reclaim its space.</p>
     </div>
   </div>
-  <div class="code-window reveal">
-    <div class="code-window__bar"><span class="fname">Pass by value · inside a class</span></div>
-    <pre><code>static void change(int[] copy) {
-    copy[0] = 9;           // Both references reach the same array.
-    copy = new int[]{7};   // Only the local copy now points elsewhere.
-}
 
-public static void main(String[] args) {
-    int[] original = {1};
-    change(original);
-    System.out.println(original[0]); // 9
+  <h4 class="sub-sm" id="pass-by-value">Pass by value · why does this print 9?</h4>
+  <p>Java copies the value of each argument into a new parameter. For an <code>int</code>, it copies the number. For an <code>int[]</code>, <strong>it copies the reference</strong>. Both variables initially point to one array.</p>
+  <div class="code-window reveal">
+    <div class="code-window__bar"><span class="d"></span><span class="d"></span><span class="d"></span><span class="fname">Scores.java</span></div>
+    <pre><code>public class Scores {
+    public static void main(String[] args) {
+        int[] scores = {1};
+        change(scores);
+        System.out.println(scores[0]); // 9
+    }
+
+    static void change(int[] items) {
+        items[0] = 9;
+        items = new int[]{7};
+    }
 }</code></pre>
   </div>
+  <div class="panel memory-trace">
+    <p><strong>Follow the references.</strong> Each arrow means “points to”. A and B are labels for two different arrays.</p>
+    <div class="memory-step">
+      <h5><span class="chip chip--tint">01</span> <code>change(scores)</code></h5>
+      <div class="memory-links">
+        <span>main · scores</span><span aria-hidden="true">→</span><b>A [1]</b>
+        <span>change · items</span><span aria-hidden="true">→</span><b>A [1]</b>
+      </div>
+      <p>Java copies the reference from <code>scores</code> into <code>items</code>. The two arrows lead to the same array A.</p>
+    </div>
+    <div class="memory-step">
+      <h5><span class="chip chip--tint">02</span> <code>items[0] = 9;</code></h5>
+      <div class="memory-links">
+        <span>main · scores</span><span aria-hidden="true">→</span><b>A [9]</b>
+        <span>change · items</span><span aria-hidden="true">→</span><b>A [9]</b>
+      </div>
+      <p>The brackets select an element. Changing that element updates array A, so both methods now see 9.</p>
+    </div>
+    <div class="memory-step">
+      <h5><span class="chip chip--tint">03</span> <code>items = new int[]{7};</code></h5>
+      <div class="memory-links">
+        <span>main · scores</span><span aria-hidden="true">→</span><b>A [9]</b>
+        <span>change · items</span><span aria-hidden="true">→</span><b class="other-array">B [7]</b>
+      </div>
+      <p>This assignment changes the local variable <code>items</code>. It points to a new array B. The caller’s <code>scores</code> still points to A.</p>
+    </div>
 
-  <div class="callout callout--mistake reveal">
-    <div class="callout__icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></div>
+    <p><strong>After return</strong> · The <code>change</code> frame disappears. Reading <code>scores[0]</code> still reads array A, so the output is <strong>9</strong>.</p>
+  </div>
+  <details class="accordion">
+    <summary><div class="accordion__chevron"><svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>What prints if you remove only the line items[0] = 9?</summary>
+    <div class="accordion__body"><p><strong>1.</strong> The method still creates B and changes where <code>items</code> points. It never writes to A, so the original element stays 1.</p></div>
+  </details>
+
+  <h4 class="sub-sm" id="equals-and-hashcode">Why must equals() and hashCode() agree?</h4>
+  <p>Two different objects can represent the same student. Suppose we use a student ID as a key in a <code>HashMap</code>, which stores a value for each key. We save a grade with one object and try to find it with another.</p>
+  <div class="code-window reveal">
+    <div class="code-window__bar"><span class="fname">Grades.java · Java 16+</span></div>
+    <pre><code>import java.util.HashMap;
+
+public class Grades {
+    record StudentId(int id) {}
+
+    public static void main(String[] args) {
+        StudentId a = new StudentId(42);
+        StudentId b = new StudentId(42);
+        HashMap&lt;StudentId, String&gt; grades = new HashMap&lt;&gt;();
+        grades.put(a, "A");
+
+        System.out.println(a == b);      // false
+        System.out.println(a.equals(b)); // true
+        System.out.println(grades.get(b)); // A
+    }
+}</code></pre>
+  </div>
+  <p><code>==</code> asks whether the references point to the same object. Here we created two objects. The <code>record</code> generates <code>equals()</code> and <code>hashCode()</code> using the ID, so both objects represent student 42.</p>
+  <ol>
+    <li><strong>Where should I look?</strong> The map uses the key’s hash code to choose a bucket, a small group of entries. Both keys lead to the same bucket.</li>
+    <li><strong>Is this the right key?</strong> The map checks matching candidates for equality. Since <code>b.equals(a)</code> is true, it finds the grade saved with <code>a</code>.</li>
+  </ol>
+  <div class="callout callout--mistake">
     <div class="callout__body">
-      <b class="h">Common mistake</b>
-      <p>Overriding <code>equals()</code> without <code>hashCode()</code>. The contract: if <code>a.equals(b)</code> is true, <code>a.hashCode() == b.hashCode()</code> must be too — break it, and a <code>HashMap</code> silently stores duplicates or fails lookups.</p>
+      <b class="h">Common mistake · writing only equals()</b>
+      <p>In a regular class, you might compare IDs in <code>equals()</code> but leave the inherited <code>hashCode()</code>. Then equal IDs can produce different hashes. The map can miss the saved entry and return <code>null</code>.</p>
+      <p><strong>Rule</strong> · Equal objects must have equal hash codes. Different objects can share a hash code without being equal. When you override <code>equals()</code>, implement <code>hashCode()</code> using the same identifying fields. <a href="#hashmap-internals">See how buckets work.</a></p>
     </div>
   </div>
 
-  <details class="accordion reveal">
-    <summary><div class="accordion__chevron"><svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>Where do static, autoboxing, and var fit in?</summary>
+  <h4 class="sub-sm" id="static-boxing-var">Three Java terms you’ll see in examples</h4>
+  <details class="accordion" open>
+    <summary><div class="accordion__chevron"><svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>static · who owns the variable?</summary>
     <div class="accordion__body">
-      <p><strong>static</strong> belongs to the class, not an instance — shared across every object. <strong>Autoboxing</strong> auto-converts <code>int</code> ↔ <code>Integer</code>, but boxing inside a tight loop quietly allocates millions of wrapper objects. <strong>var</strong> (Java 10+) is local type inference — Java stays statically typed, the compiler just writes the type for you.</p>
+      <p>Imagine two players. Each has a personal score, but both belong to one team. Use an instance field for each player’s score and a <code>static</code> field for the shared team score.</p>
+      <pre class="reveal"><code>class Player {
+    int score;
+    static int teamScore;
+
+    public static void main(String[] args) {
+        Player a = new Player();
+        Player b = new Player();
+        a.score = 5;
+        Player.teamScore = 5;
+        System.out.println(a.score); // 5
+        System.out.println(b.score); // 0
+        System.out.println(Player.teamScore); // 5
+    }
+}</code></pre>
+      <p>Only <code>a.score</code> changed among the personal scores. The class has one <code>teamScore</code>. A static method also belongs to the class, so <code>main</code> could call <code>change(scores)</code> without creating a <code>Scores</code> object.</p>
+    </div>
+  </details>
+  <details class="accordion">
+    <summary><div class="accordion__chevron"><svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>Autoboxing and unboxing · why are there two integer types?</summary>
+    <div class="accordion__body">
+      <p><code>int</code> is a primitive number. <code>Integer</code> is an object type that wraps an integer. Collections such as <code>ArrayList&lt;Integer&gt;</code> need an object type for their elements.</p>
+      <pre class="reveal"><code>Integer boxed = 5;     // Autoboxing, int to Integer
+int number = boxed;    // Unboxing, Integer to int
+System.out.println(number + 1); // 6</code></pre>
+      <p>An <code>Integer</code> reference can be <code>null</code>. Trying to unbox it throws <code>NullPointerException</code> because there is no number to read.</p>
+    </div>
+  </details>
+  <details class="accordion">
+    <summary><div class="accordion__chevron"><svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>var · how does Java know the type?</summary>
+    <div class="accordion__body">
+      <p>Since Java 10, you can use <code>var</code> for a local variable with an initializer. The compiler looks at the expression on the right and fixes the type at compile time.</p>
+      <pre class="reveal"><code>var score = 5;       // Same as int score = 5;
+score = 8;           // Another int is fine
+// score = "eight";  // Compile error, String cannot go into int
+System.out.println(score); // 8</code></pre>
+      <p><code>var boxed = Integer.valueOf(5);</code> gives you an <code>Integer</code> because that is the method’s return type. <code>var</code> itself does no boxing.</p>
     </div>
   </details>
 
@@ -751,7 +856,7 @@ public static void main(String[] args) {
     <table>
       <thead><tr><th>Applied to</th><th>Effect</th></tr></thead>
       <tbody>
-        <tr><td>Variable</td><td>The reference can't be reassigned after initialization — the object it points to can still change internally</td></tr>
+        <tr><td>Variable</td><td>The variable can be assigned only once. A final array reference still permits changes to its elements.</td></tr>
         <tr><td>Method</td><td>Can't be overridden by any subclass — the implementation is locked in place</td></tr>
         <tr><td>Class</td><td>Can't be extended at all — no subclass can ever exist</td></tr>
       </tbody>
