@@ -418,10 +418,50 @@ details.accordion[open] .accordion__chevron{transform:rotate(180deg);background:
 
 /* ---- flashcards (soft) ---- */
 .deck-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:1rem;margin:1.6rem 0;}
-.flip{perspective:1400px;height:132px;cursor:pointer;}
-.flip__inner{position:relative;width:100%;height:100%;transition:transform var(--dur-3) var(--ease);transform-style:preserve-3d;}
+/* Keep examples readable without widening the page. */
+.shell{overflow-wrap:anywhere}
+.shell pre{overflow-wrap:normal}
+.soft-arrow.reverse{transform:rotate(180deg)}
+.diagram-panel::after{display:none}
+.soft-buckets{display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr))}
+.soft-bucket{width:auto}
+.soft-bucket__node,.soft-bucket__idx{font-size:.78rem}
+.soft-node span{font-size:.78rem}
+.flip:focus-visible{outline:3px solid var(--accent);outline-offset:4px;border-radius:var(--r-md)}
+@media(max-width:1050px){
+  .soft-flow{flex-direction:column}
+  .soft-flow .soft-node{width:100%}
+  .soft-arrow{transform:rotate(90deg);margin:.6rem 0}
+  .soft-arrow.reverse{transform:rotate(-90deg)}
+}
+@media(max-width:820px){
+  .topnav__inner{flex-wrap:wrap;gap:.5rem}
+  .site-search{min-width:0;margin:0}
+  main [id]{scroll-margin-top:155px}
+  .soft-nest{padding:.8rem}
+  .soft-tree ul{margin-left:.35rem;padding-left:.7rem}
+  .soft-tree .d{display:block;margin-left:0}
+  .bars__row{grid-template-columns:1fr auto;gap:.25rem}
+  .bars__track{grid-column:1/-1;grid-row:2}
+}
+@media(max-width:500px){
+  .navlink{display:none}
+  .soft-buckets{grid-template-columns:repeat(4,minmax(0,1fr));gap:.35rem}
+  .soft-bucket{padding:.3rem}
+  .soft-bucket__node{padding:.2rem 0}
+  .callout{padding:1rem;gap:.6rem}
+  .iq-item>summary{gap:.5rem;padding:1rem}
+  .deck-row{grid-template-columns:1fr}
+}
+.accordion__body{min-width:0;overflow-wrap:anywhere}
+.accordion__body pre{max-width:100%;overflow:auto}
+.soft-bucket.is-empty{opacity:1}
+.hmsim-log{max-height:13rem;overflow:auto}
+@media(prefers-reduced-motion:reduce){.flip__inner,.soft-bucket,.hmsim-log__row{transition:none;animation:none}}
+.flip{perspective:1400px;display:grid;min-height:132px;cursor:pointer;}
+.flip__inner{position:relative;display:grid;min-width:0;transition:transform var(--dur-3) var(--ease);transform-style:preserve-3d;}
 .flip.is-flipped .flip__inner{transform:rotateY(180deg);}
-.flip__face{position:absolute;inset:0;backface-visibility:hidden;border-radius:var(--r-md);padding:1rem 1.15rem;display:flex;box-shadow:var(--shadow-sm);}
+.flip__face{grid-area:1/1;min-height:132px;backface-visibility:hidden;border-radius:var(--r-md);padding:1rem 1.15rem;display:flex;box-shadow:var(--shadow-sm);}
 .flip__face--front{background:linear-gradient(155deg, var(--surface), var(--surface-2));flex-direction:column;justify-content:center;font-weight:700;font-size:1.05rem;transition:box-shadow var(--dur-2) var(--ease), transform var(--dur-2) var(--ease);}
 .flip:hover .flip__face--front{box-shadow:var(--shadow-md);transform:translateY(-2px);}
 .flip__hint{font-family:var(--font-mono);font-weight:500;font-size:.66rem;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-top:auto;padding-top:.6rem;}
@@ -558,7 +598,7 @@ noscript .reveal{opacity:1;}
 <section class="site-hero reveal">
   <span class="eyebrow-chip"><span class="n">★</span> Complete Interview Preparation</span>
   <h1>Core Java, <em>cover to cover.</em></h1>
-  <p class="lede">Fourteen chapters — fundamentals through JVM internals, JDBC, design patterns, and a dedicated interview-questions deep-dive — each with worked examples, diagrams, and self-checks. Built to read like a product, not a document dump.</p>
+  <p class="lede">Work through fourteen chapters from Java basics to JVM internals and design patterns. Predict the output before running each example, then use the quizzes and interview questions to test your reasoning.</p>
   <div class="site-stats">
     <div class="stat"><div class="n">14</div><div class="l">Chapters</div></div>
     <div class="stat"><div class="n">34</div><div class="l">Code examples</div></div>
@@ -641,6 +681,7 @@ noscript .reveal{opacity:1;}
   </div>
 
   <h3 class="sub reveal" id="primitive-types">Primitive types</h3>
+  <p>Fields and array elements get the defaults below. Local variables must be assigned before you read them. For example, a new <code>int[3]</code> contains three zeros, but <code>int n; System.out.println(n);</code> fails to compile inside a method.</p>
   <div class="tbl-wrap reveal">
     <table>
       <thead><tr><th>Type</th><th>Size</th><th>Range / notes</th><th>Default</th></tr></thead>
@@ -649,8 +690,8 @@ noscript .reveal{opacity:1;}
         <tr><td><code>short</code></td><td>16-bit</td><td>−32,768 to 32,767</td><td>0</td></tr>
         <tr><td><code>int</code></td><td>32-bit</td><td>≈ ±2.1 billion</td><td>0</td></tr>
         <tr><td><code>long</code></td><td>64-bit</td><td>very large; suffix <code>L</code></td><td>0L</td></tr>
-        <tr><td><code>float</code></td><td>32-bit</td><td>single-precision decimal; suffix <code>F</code></td><td>0.0f</td></tr>
-        <tr><td><code>double</code></td><td>64-bit</td><td>default decimal type; roughly double the precision of <code>float</code></td><td>0.0d</td></tr>
+        <tr><td><code>float</code></td><td>32-bit</td><td>binary floating point, about 7 significant decimal digits; suffix <code>F</code></td><td>0.0f</td></tr>
+        <tr><td><code>double</code></td><td>64-bit</td><td>binary floating point, about 15–16 significant decimal digits</td><td>0.0d</td></tr>
         <tr><td><code>char</code></td><td>16-bit</td><td>single UTF-16 code unit, unsigned</td><td>'&#92;u0000'</td></tr>
         <tr><td><code>boolean</code></td><td>JVM-dependent</td><td>true / false</td><td>false</td></tr>
       </tbody>
@@ -670,11 +711,24 @@ noscript .reveal{opacity:1;}
     <div class="panel">
       <h4><span class="sw"></span>Heap — shared</h4>
       <ul>
-        <li>Every object and array, no exceptions</li>
+        <li>Objects and arrays in the JVM model</li>
         <li>Shared across all threads</li>
         <li>Managed entirely by the Garbage Collector</li>
       </ul>
     </div>
+  </div>
+  <div class="code-window reveal">
+    <div class="code-window__bar"><span class="fname">Pass by value · inside a class</span></div>
+    <pre><code>static void change(int[] copy) {
+    copy[0] = 9;           // Both references reach the same array.
+    copy = new int[]{7};   // Only the local copy now points elsewhere.
+}
+
+public static void main(String[] args) {
+    int[] original = {1};
+    change(original);
+    System.out.println(original[0]); // 9
+}</code></pre>
   </div>
 
   <div class="callout callout--mistake reveal">
@@ -729,8 +783,8 @@ Object value = f.get(instance);</code></pre>
   <div class="summary reveal">
     <div class="summary__head">Quick summary</div>
     <ul>
-      <li><code>javac</code> compiles to platform-independent bytecode; the JVM is the only platform-specific piece.</li>
-      <li>Primitives live by value; references live by pointer — but the pointer itself is always passed by value.</li>
+      <li>A compatible Java runtime executes the same bytecode on different operating systems and CPUs.</li>
+      <li>Java copies every argument. A copied reference still points to the same object.</li>
       <li>Override <code>equals()</code> and <code>hashCode()</code> together, or hash-based collections quietly break.</li>
       <li>Reflection and annotations are how frameworks operate on your code without you writing any wiring by hand.</li>
     </ul>
@@ -763,7 +817,7 @@ Object value = f.get(instance);</code></pre>
         <button class="q__opt" data-correct="true">Lets this specific reflective access bypass Java's normal access checks</button>
         <button class="q__opt" data-correct="false">Marks the field as thread-safe</button>
       </div>
-      <div class="q__explain">It doesn't change the field's declared access modifier — it just tells the JVM to skip the access check for this reflective call. The field is still <code>private</code> to ordinary code.</div>
+      <div class="q__explain">When permitted, this suppresses access checks through that <code>Field</code> object. The declaration stays private. A module that does not open the package can cause <code>InaccessibleObjectException</code>.</div>
     </div>
     <div class="q" data-q="2">
       <div class="q__stem">A custom annotation needs to be readable by reflection at runtime. Which retention policy?</div>
@@ -894,7 +948,7 @@ Object value = f.get(instance);</code></pre>
     <ul>
       <li>Overloading is resolved by the compiler using the declared type; overriding is resolved by the JVM using the real object's type.</li>
       <li>Interface = capability, multiple allowed. Abstract class = shared state, single parent only.</li>
-      <li>Marker interfaces carry zero methods — they exist only for <code>instanceof</code> checks to flip behaviour.</li>
+      <li>A marker interface carries type information. Libraries can detect it through type checks or reflection.</li>
       <li>Favour composition over inheritance — it keeps coupling low and tests easy to write.</li>
     </ul>
   </div>
@@ -902,7 +956,7 @@ Object value = f.get(instance);</code></pre>
   <div class="deck-row reveal">
     <div class="flip"><div class="flip__inner">
       <div class="flip__face flip__face--front"><span>Runtime polymorphism</span><span class="flip__hint">Tap to reveal</span></div>
-      <div class="flip__face flip__face--back"><p>Every object carries a pointer to its real class's method table. The JVM dispatches through that table at call time — ignoring the reference's declared type.</p></div>
+      <div class="flip__face flip__face--back"><p>The compiler selects an overload using the declared argument types. For an overridable instance method, the actual receiver then determines which override runs.</p></div>
     </div></div>
     <div class="flip"><div class="flip__inner">
       <div class="flip__face flip__face--front"><span>Multiple inheritance</span><span class="flip__hint">Tap to reveal</span></div>
@@ -967,12 +1021,12 @@ System.out.println(a.equals(c));       <span class="tk-com">// true — equals()
 
   <div class="panel diagram-panel reveal">
     <ul class="soft-tree">
-      <li><span class="k">String Pool</span><span class="d">a dedicated heap region for interned literals</span>
+      <li><span class="k">String Pool</span><span class="d">interned strings share a canonical object on the heap</span>
         <ul>
           <li><span class="k">"hello"</span><span class="d">one shared object — both <code>a</code> and <code>b</code> point here</span></li>
         </ul>
       </li>
-      <li style="margin-top:1rem;"><span class="k">Heap (ordinary objects)</span><span class="d"><code>new String(...)</code> always lands here, pooled or not</span>
+      <li style="margin-top:1rem;"><span class="k">Separate instance</span><span class="d"><code>new String(...)</code> creates a distinct object with the same text</span>
         <ul>
           <li><span class="k">"hello" (copy)</span><span class="d"><code>c</code> points here — equal content, different identity</span></li>
         </ul>
@@ -1006,14 +1060,14 @@ System.out.println(a.equals(c));       <span class="tk-com">// true — equals()
 
   <h3 class="sub reveal" id="wrapper-classes-the-integer-cache">Wrapper classes &amp; the Integer cache</h3>
   <pre class="reveal"><code><span class="tk-typ">Integer</span> x = <span class="tk-fn">100</span>, y = <span class="tk-fn">100</span>;   <span class="tk-com">// cached      → x == y : true</span>
-<span class="tk-typ">Integer</span> p = <span class="tk-fn">200</span>, q = <span class="tk-fn">200</span>;   <span class="tk-com">// NOT cached  → p == q : false</span>
+<span class="tk-typ">Integer</span> p = <span class="tk-fn">200</span>, q = <span class="tk-fn">200</span>;   <span class="tk-com">// p == q can be true or false</span>
 <span class="tk-com">// Always compare wrapper VALUES with .equals(), never ==</span></code></pre>
   <details class="accordion reveal">
     <summary><div class="accordion__chevron"><svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>Three classic wrapper bugs, back to back</summary>
     <div class="accordion__body">
       <p><strong>Bug 1 — NPE from unboxing:</strong> <code>Integer x = null; int y = x;</code> throws <code>NullPointerException</code> — unboxing silently calls <code>x.intValue()</code> on null.</p>
-      <p><strong>Bug 2 — GC pressure:</strong> boxing inside a loop (<code>list.add(i)</code> where <code>list</code> is <code>List&lt;Integer&gt;</code>) creates a new wrapper object per iteration — heavy garbage for no reason. Use primitive arrays/streams in hot loops.</p>
-      <p><strong>Bug 3 — wrong ==:</strong> <code>Integer a = 1000, b = 1000; a == b</code> is <code>false</code> — outside the cached range, autoboxing creates two distinct objects.</p>
+      <p><strong>Bug 2 — GC pressure:</strong> boxing inside a loop (<code>list.add(i)</code> where <code>list</code> is <code>List&lt;Integer&gt;</code>) can allocate many wrappers for values outside the cache — heavy garbage for no reason. Use primitive arrays/streams in hot loops.</p>
+      <p><strong>Identity trap.</strong> For <code>Integer a = 1000, b = 1000;</code>, a JVM may reuse an object. Use <code>Objects.equals(a, b)</code> to compare values even when one might be null.</p>
     </div>
   </details>
 
@@ -1029,7 +1083,7 @@ System.out.println(a.equals(c));       <span class="tk-com">// true — equals()
   <div class="deck-row reveal">
     <div class="flip"><div class="flip__inner">
       <div class="flip__face flip__face--front"><span>String pool</span><span class="flip__hint">Tap to reveal</span></div>
-      <div class="flip__face flip__face--back"><p>A dedicated heap region where literals are interned so identical text shares one object — safe only because <code>String</code> is immutable.</p></div>
+      <div class="flip__face flip__face--back"><p>The JVM interns string literals. Equal literals refer to the same String object, so compare text with equals() even if == appears to work.</p></div>
     </div></div>
     <div class="flip"><div class="flip__inner">
       <div class="flip__face flip__face--front"><span>Why cache Integers?</span><span class="flip__hint">Tap to reveal</span></div>
@@ -1052,13 +1106,13 @@ System.out.println(a.equals(c));       <span class="tk-com">// true — equals()
       <div class="q__explain">Each <code>+=</code> allocates and copies a new, longer string. Summed across n iterations, that's quadratic.</div>
     </div>
     <div class="q" data-q="2">
-      <div class="q__stem"><code>Integer a = 100, b = 100;</code> then <code>Integer c = 200, d = 200;</code> — which is <code>true</code>?</div>
+      <div class="q__stem"><code>Integer a = 100, b = 100;</code> then <code>Integer c = 200, d = 200;</code> — which comparison is guaranteed to be <code>true</code>?</div>
       <div class="q__opts">
         <button class="q__opt" data-correct="false">Only <code>c == d</code></button>
         <button class="q__opt" data-correct="true">Only <code>a == b</code></button>
         <button class="q__opt" data-correct="false">Both</button>
       </div>
-      <div class="q__explain">100 is inside the cached −128..127 range; 200 is not, so <code>c</code> and <code>d</code> are distinct heap objects.</div>
+      <div class="q__explain">Boxing the constant 100 must reuse the same reference. A JVM may also cache 200. Only <code>a == b</code> is guaranteed here.</div>
     </div>
   </div>
 </section>
@@ -1097,7 +1151,7 @@ System.out.println(a.equals(c));       <span class="tk-com">// true — equals()
       <div class="soft-node"><b>employee (original)</b></div>
       <svg class="soft-arrow" viewBox="0 0 44 24"><path d="M2 12h34m0 0-8-7m8 7-8 7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <div class="soft-node is-accent"><b>Address @0x1</b><span>same object, both point here</span></div>
-      <svg class="soft-arrow" viewBox="0 0 44 24"><path d="M2 12h34m0 0-8-7m8 7-8 7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <svg class="soft-arrow reverse" viewBox="0 0 44 24"><path d="M2 12h34m0 0-8-7m8 7-8 7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <div class="soft-node"><b>employee (shallow clone)</b></div>
     </div>
     <div class="soft-flow">
@@ -1117,13 +1171,13 @@ System.out.println(a.equals(c));       <span class="tk-com">// true — equals()
   <p class="reveal">Implementing the <code>Serializable</code> marker interface lets the JVM flatten an object into a byte stream (and rebuild it later, possibly in a different process entirely). Real-world uses: HTTP session replication, Kafka message payloads, Redis cache values.</p>
   <div class="duo reveal">
     <div class="panel"><h4><span class="sw"></span><code>transient</code></h4><ul><li>Field excluded from serialization</li><li>Becomes <code>null</code> / default after deserializing</li><li>Use for DB connections, file handles, passwords</li></ul></div>
-    <div class="panel"><h4><span class="sw"></span><code>serialVersionUID</code></h4><ul><li>A version fingerprint for the class</li><li>Prevents <code>InvalidClassException</code> when the class changes shape</li><li><strong>Always declare it explicitly</strong> — don't rely on the auto-generated one</li></ul></div>
+    <div class="panel"><h4><span class="sw"></span><code>serialVersionUID</code></h4><ul><li>A version fingerprint for the class</li><li>Matching IDs allow a compatibility check to pass but cannot repair incompatible field changes</li><li><strong>Always declare it explicitly</strong> — don't rely on the auto-generated one</li></ul></div>
   </div>
   <div class="tbl-wrap reveal">
     <table>
       <thead><tr><th></th><th>Serializable</th><th>Externalizable</th></tr></thead>
       <tbody>
-        <tr><td>Control</td><td>Automatic — JVM serializes every non-transient field</td><td>Manual — you implement <code>writeExternal</code>/<code>readExternal</code></td></tr>
+        <tr><td>Control</td><td>Automatic — default serialization writes non-static, non-transient fields</td><td>Manual — you implement <code>writeExternal</code>/<code>readExternal</code></td></tr>
         <tr><td>Effort</td><td>Zero — just implement the marker</td><td>More work, full control over format</td></tr>
       </tbody>
     </table>
@@ -1223,16 +1277,17 @@ System.out.println(a.equals(c));       <span class="tk-com">// true — equals()
       <div class="bars__row"><span class="bars__label">ArrayList.get(i)</span><div class="bars__track"><div class="bars__fill" style="width:15%"></div></div><span class="bars__val">O(1)</span></div>
       <div class="bars__row"><span class="bars__label">LinkedList.get(i)</span><div class="bars__track"><div class="bars__fill danger" style="width:88%"></div></div><span class="bars__val">O(n)</span></div>
       <div class="bars__row"><span class="bars__label">ArrayList.add(mid)</span><div class="bars__track"><div class="bars__fill danger" style="width:80%"></div></div><span class="bars__val">O(n)</span></div>
-      <div class="bars__row"><span class="bars__label">LinkedList.add(node)</span><div class="bars__track"><div class="bars__fill" style="width:15%"></div></div><span class="bars__val">O(1)*</span></div>
+      <div class="bars__row"><span class="bars__label">ListIterator.add()</span><div class="bars__track"><div class="bars__fill" style="width:15%"></div></div><span class="bars__val">O(1)</span></div>
     </div>
   </div>
+  <p>Inserting through a <code>LinkedList</code> iterator already at the target costs O(1). Reaching the middle by index costs O(n), so <code>list.add(size / 2, value)</code> is linear for both lists.</p>
 
   <h3 class="sub reveal" id="hashmap-internals">HashMap internals</h3>
-  <p class="reveal">A <code>HashMap</code> is an array of buckets. Each key's hash decides which bucket it lands in; collisions chain inside that bucket.</p>
+  <p class="reveal">Try these integer keys in an OpenJDK <code>HashMap</code> with 64 buckets. For these small positive integers, the bucket index is <code>key % 64</code>. Only buckets 0–7 are shown. Predict where 71 goes after inserting 7.</p>
   <div class="panel diagram-panel reveal">
     <div class="hmsim-controls">
-      <button type="button" class="hmsim-play" id="hmsimPlay"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg><span>Insert 8 keys, one by one</span></button>
-      <span class="hmsim-counter">Keys inserted: <strong id="hmsimCount">0</strong> / 8</span>
+      <button type="button" class="hmsim-play" id="hmsimPlay"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg><span>Insert 11 keys</span></button>
+      <span class="hmsim-counter">Keys inserted: <strong id="hmsimCount">0</strong> / 11</span>
     </div>
     <div class="soft-buckets" id="hmsimBuckets">
       <div class="soft-bucket is-empty" data-idx="0"><span class="soft-bucket__idx">0</span></div>
@@ -1244,19 +1299,19 @@ System.out.println(a.equals(c));       <span class="tk-com">// true — equals()
       <div class="soft-bucket is-empty" data-idx="6"><span class="soft-bucket__idx">6</span></div>
       <div class="soft-bucket is-empty" data-idx="7"><span class="soft-bucket__idx">7</span></div>
     </div>
-    <div class="hmsim-log" id="hmsimLog"></div>
-    <p class="diagram-cap">Bucket 5 ends up with a real collision (chained as a list). Bucket 7 shows what happens past 8 entries in a table of ≥64: Java 8+ converts the chain to a red-black tree, taking worst-case lookup from O(n) to O(log n).</p>
+    <div class="hmsim-log" id="hmsimLog" role="log" aria-label="Insertion history" tabindex="0"></div>
+    <p class="diagram-cap">Keys 5 and 69 share bucket 5. Keys 7, 71, 135 and six more share bucket 7. With this table size, OpenJDK converts the list to a red-black tree on the ninth distinct insertion in that bucket. A smaller table would resize first. These thresholds are implementation details.</p>
   </div>
 
-  <h3 class="sub reveal" id="fail-fast-vs-fail-safe-iterators">Fail-fast vs. fail-safe iterators</h3>
+  <h3 class="sub reveal" id="fail-fast-vs-fail-safe-iterators">Fail-fast, snapshot and weakly consistent iterators</h3>
   <div class="duo reveal">
     <div class="panel">
       <h4><span class="sw"></span>Fail-fast</h4>
-      <ul><li>ArrayList, HashMap iterators</li><li>Tracks a <code>modCount</code> at creation</li><li>Mutating mid-iteration throws <code>ConcurrentModificationException</code></li></ul>
+      <ul><li>ArrayList and HashMap iterators check for structural changes.</li><li>A change outside the iterator can trigger <code>ConcurrentModificationException</code>, even in one thread. Detection is best effort.</li></ul>
     </div>
     <div class="panel">
-      <h4><span class="sw"></span>Fail-safe</h4>
-      <ul><li>CopyOnWriteArrayList, ConcurrentHashMap</li><li>Iterates a snapshot / segment</li><li>Never throws — may miss the very latest writes</li></ul>
+      <h4>Snapshot vs. weakly consistent</h4>
+      <ul><li><code>CopyOnWriteArrayList</code> iterates the array as it was when the iterator was created.</li><li><code>ConcurrentHashMap</code> may reflect later updates during iteration. It has no fixed snapshot.</li></ul>
     </div>
   </div>
 
@@ -1288,7 +1343,7 @@ System.out.println(a.equals(c));       <span class="tk-com">// true — equals()
 
   <div class="duo reveal">
     <div class="panel"><h4><span class="sw"></span>EnumMap</h4><ul><li>Array-backed, indexed by enum ordinal</li><li>No hashing needed — fastest map when every key is the same enum type</li><li>Keys must all come from one enum</li></ul></div>
-    <div class="panel"><h4><span class="sw"></span>WeakHashMap</h4><ul><li>Keys held via weak references</li><li>Entry disappears once the key is otherwise unreachable</li><li>Good fit for caches keyed by objects you don't own the lifecycle of</li></ul></div>
+    <div class="panel"><h4><span class="sw"></span>WeakHashMap</h4><ul><li>Keys held via weak references</li><li>Entry disappears once the key is otherwise unreachable</li><li>Avoid a value that strongly references its own key</li></ul></div>
   </div>
 
   <h3 class="sub reveal" id="building-an-lru-cache-from-linkedhashmap">Building an LRU cache from LinkedHashMap</h3>
@@ -1314,8 +1369,8 @@ System.out.println(a.equals(c));       <span class="tk-com">// true — equals()
     <div class="summary__head">Quick summary</div>
     <ul>
       <li><code>Map</code> sits deliberately outside <code>Collection</code> — key-value pairs are a different contract than single elements.</li>
-      <li>HashMap: capacity 16, load factor 0.75, treeifies past 8 chained entries, doubles + rehashes on resize.</li>
-      <li>Fail-fast throws on concurrent structural change; fail-safe iterates a stable snapshot instead.</li>
+      <li>OpenJDK HashMap defaults to 16 buckets on first insertion and a load factor of 0.75. A long collision chain may trigger resizing or tree conversion.</li>
+      <li>Fail-fast detection is best effort. Concurrent collections can have snapshot or weakly consistent iterators.</li>
       <li>Prefer <code>ArrayDeque</code> over the legacy <code>Stack</code>; <code>LinkedHashMap</code> + <code>removeEldestEntry()</code> is the standard LRU cache recipe.</li>
     </ul>
   </div>
@@ -1331,7 +1386,7 @@ System.out.println(a.equals(c));       <span class="tk-com">// true — equals()
       <div class="q__explain"><code>hashCode()</code> decides the bucket; <code>equals()</code> only matters once you're already inside it. Without a matching hash, "equal" keys can land in different buckets and never meet.</div>
     </div>
     <div class="q" data-q="2">
-      <div class="q__stem">Which iterates fastest for pure index-based random access?</div>
+      <div class="q__stem">Which list provides constant-time access by index?</div>
       <div class="q__opts">
         <button class="q__opt" data-correct="true">ArrayList</button>
         <button class="q__opt" data-correct="false">LinkedList</button>
@@ -1361,25 +1416,31 @@ System.out.println(a.equals(c));       <span class="tk-com">// true — equals()
     <span class="tk-kw">private</span> T val;
     T <span class="tk-fn">get</span>() { <span class="tk-kw">return</span> val; }
     <span class="tk-typ">void</span> <span class="tk-fn">set</span>(T v) { val = v; }
-}
-<span class="tk-com">// Bounded type parameter</span>
-&lt;T <span class="tk-kw">extends</span> <span class="tk-typ">Number</span>&gt; <span class="tk-typ">double</span> <span class="tk-fn">sum</span>(List&lt;T&gt; nums) { <span class="tk-com">/* ... */</span> }</code></pre>
+
+    // A method can declare its own type parameter.
+    static &lt;N extends Number&gt; double sum(List&lt;N&gt; nums) {
+        double total = 0;
+        for (N n : nums) total += n.doubleValue();
+        return total;
+    }
+}</code></pre>
   </div>
 
   <h3 class="sub reveal" id="wildcards-pecs">Wildcards &amp; PECS</h3>
   <div class="duo reveal">
-    <div class="panel"><h4><span class="sw"></span><code>? extends T</code></h4><ul><li>Upper bound — a read-only <strong>producer</strong></li><li>"Producer <strong>Extends</strong>"</li></ul></div>
-    <div class="panel"><h4><span class="sw"></span><code>? super T</code></h4><ul><li>Lower bound — a write-only <strong>consumer</strong></li><li>"Consumer <strong>Super</strong>"</li></ul></div>
+    <div class="panel"><h4><span class="sw"></span><code>? extends T</code></h4><ul><li>Upper bound — read as T. You cannot safely add an arbitrary T</li><li>"Producer <strong>Extends</strong>"</li></ul></div>
+    <div class="panel"><h4><span class="sw"></span><code>? super T</code></h4><ul><li>Lower bound — add T or a subtype. Read as Object</li><li>"Consumer <strong>Super</strong>"</li></ul></div>
   </div>
   <div class="callout callout--tip reveal">
     <div class="callout__icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 2.5l2.1 5.9 5.9 2.1-5.9 2.1L12 18.5l-2.1-5.9-5.9-2.1 5.9-2.1L12 2.5z" fill="currentColor"/></svg></div>
     <div class="callout__body"><b class="h">Memory trick</b><p><strong>PECS: Producer Extends, Consumer Super.</strong> Only reading from the list? Use <code>extends</code>. Only writing into it? Use <code>super</code>. Need both? Don't use a wildcard.</p></div>
   </div>
+  <p>For example, a <code>List&lt;? extends Number&gt;</code> might be a list of integers, so adding a double would be unsafe. A <code>List&lt;? super Integer&gt;</code> can accept an integer, but it might already contain other objects.</p>
 
   <details class="accordion reveal">
     <summary><div class="accordion__chevron"><svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>What exactly does type erasure forbid?</summary>
     <div class="accordion__body">
-      <p>At runtime, <code>List&lt;String&gt;</code> and <code>List&lt;Integer&gt;</code> are the exact same class — the compiler strips generic parameters down to <code>Object</code> (or the bound) after checking your code. As a direct consequence: no <code>new T()</code>, no <code>T[]</code>, no <code>instanceof List&lt;String&gt;</code> (only <code>List&lt;?&gt;</code>), no two overloads differing only by generic type, and no primitives as type arguments (hence the wrapper classes).</p>
+      <p>Both <code>List&lt;String&gt;</code> and <code>List&lt;Integer&gt;</code> erase to <code>List</code>. Two methods named <code>save</code> taking only those parameters would have the same erased signature. Use distinct method names. Generic declarations can still appear in metadata used by reflection.</p>
     </div>
   </details>
 
@@ -1392,7 +1453,7 @@ System.out.println(a.equals(c));       <span class="tk-com">// true — equals()
     <div class="summary__head">Quick summary</div>
     <ul>
       <li>Generics are a compile-time-only guarantee — erased to <code>Object</code>/bound by runtime.</li>
-      <li>PECS: read-only → <code>extends</code>; write-only → <code>super</code>; both → skip the wildcard.</li>
+      <li>PECS means producer extends, consumer super. Wildcards restrict element types, not all mutations.</li>
     </ul>
   </div>
 
@@ -1422,13 +1483,13 @@ System.out.println(a.equals(c));       <span class="tk-com">// true — equals()
       <div class="q__explain">Pure reading = producer = <code>extends</code>. This also accepts <code>List&lt;Integer&gt;</code> and <code>List&lt;Double&gt;</code>, not just <code>List&lt;Number&gt;</code> exactly.</div>
     </div>
     <div class="q" data-q="2">
-      <div class="q__stem">Why is <code>instanceof List&lt;String&gt;</code> a compile error?</div>
+      <div class="q__stem">Given <code>Object x</code>, why does <code>x instanceof List&lt;String&gt;</code> fail to compile?</div>
       <div class="q__opts">
         <button class="q__opt" data-correct="false"><code>instanceof</code> doesn't work on interfaces</button>
         <button class="q__opt" data-correct="true">Type erasure means that information doesn't exist at runtime</button>
         <button class="q__opt" data-correct="false">It's actually legal</button>
       </div>
-      <div class="q__explain">After erasure, every <code>List&lt;X&gt;</code> is just <code>List</code> at runtime — only <code>instanceof List&lt;?&gt;</code> compiles.</div>
+      <div class="q__explain">The JVM can test <code>x instanceof List&lt;?&gt;</code>. To check the contents, validate each element. A list instance does not retain a runtime type argument for this test.</div>
     </div>
   </div>
 </section>
@@ -1467,12 +1528,13 @@ System.out.println(a.equals(c));       <span class="tk-com">// true — equals()
     <table>
       <thead><tr><th></th><th>Checked</th><th>Unchecked</th></tr></thead>
       <tbody>
-        <tr><td>Verified at</td><td>Compile time</td><td>Runtime</td></tr>
+        <tr><td>When thrown</td><td>At runtime</td><td>At runtime</td></tr>
         <tr><td>Must handle/declare?</td><td>Yes</td><td>No</td></tr>
-        <tr><td>Represents</td><td>Recoverable external condition</td><td>Programming bug</td></tr>
+        <tr><td>Examples</td><td>IOException, SQLException</td><td>IllegalArgumentException, AssertionError</td></tr>
       </tbody>
     </table>
   </div>
+  <p>“Checked” describes a compiler rule. If a method can throw <code>IOException</code>, catch it or declare it with <code>throws</code>. Whether retrying makes sense depends on the cause.</p>
 
   <h3 class="sub reveal" id="try-catch-finally-try-with-resources">try / catch / finally &amp; try-with-resources</h3>
   <div class="code-window reveal">
@@ -1769,7 +1831,7 @@ queue.put(value);      <span class="tk-com">// blocks automatically when full �
     <table>
       <thead><tr><th>Factory</th><th>Behaviour</th></tr></thead>
       <tbody>
-        <tr><td><code>newFixedThreadPool(n)</code></td><td>Exactly n threads, unbounded queue</td></tr>
+        <tr><td><code>newFixedThreadPool(n)</code></td><td>Up to n active workers, unbounded queue</td></tr>
         <tr><td><code>newCachedThreadPool()</code></td><td>Grows/shrinks freely — risk of unbounded threads</td></tr>
         <tr><td><code>newVirtualThreadPerTaskExecutor()</code></td><td>One cheap virtual thread per task (Java 21)</td></tr>
       </tbody>
@@ -1794,7 +1856,7 @@ queue.put(value);      <span class="tk-com">// blocks automatically when full �
   </div>
   <pre class="reveal"><code>executor.shutdown();                                     <span class="tk-com">// 1. stop taking new work</span>
 <span class="tk-kw">if</span> (!executor.awaitTermination(<span class="tk-fn">30</span>, TimeUnit.SECONDS)) {  <span class="tk-com">// 2. give running tasks a window to finish</span>
-    executor.shutdownNow();                              <span class="tk-com">// 3. still not done — force it</span>
+    executor.shutdownNow();                              <span class="tk-com">// 3. still not done — request interruption</span>
 }</code></pre>
   <div class="callout callout--mistake reveal">
     <div class="callout__icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></div>
@@ -1802,10 +1864,11 @@ queue.put(value);      <span class="tk-com">// blocks automatically when full �
   </div>
 
   <h3 class="sub reveal" id="virtual-threads-structured-concurrency-java-21">Virtual threads &amp; structured concurrency (Java 21)</h3>
-  <p class="reveal">A <strong>virtual thread</strong> is managed by the JVM rather than mapped 1:1 to an OS thread — millions can run concurrently, making blocking I/O cheap again without a reactive rewrite. <strong>Structured concurrency</strong> treats a group of subtasks as one unit: fork them inside a scope, and every child finishes — or is cancelled — before the parent moves on.</p>
+  <p class="reveal">Virtual threads became standard in Java 21. A virtual thread can release its carrier thread while waiting for many kinds of I/O. This helps a server handle more waiting requests, but it does not speed up a CPU-bound calculation. Limit scarce resources such as database connections separately.</p>
+  <p><strong>Java 21 preview example.</strong> The structured concurrency API below uses JDK 21 with <code>javac --enable-preview --release 21</code> and <code>java --enable-preview</code>. The API differs in later releases. The two tasks belong to one scope. Closing it waits for both to stop.</p>
   <div class="code-window reveal">
     <div class="code-window__bar"><span class="d"></span><span class="d"></span><span class="d"></span><span class="fname">Handler.java</span></div>
-    <pre><code><span class="tk-com">// ShutdownOnFailure: if ANY subtask fails, the rest are cancelled immediately.</span>
+    <pre><code><span class="tk-com">// ShutdownOnFailure: if ANY subtask fails, the scope interrupts unfinished tasks. They must cooperate.</span>
 Response <span class="tk-fn">handle</span>(Request req) <span class="tk-kw">throws</span> Exception {
     <span class="tk-kw">try</span> (<span class="tk-kw">var</span> scope = <span class="tk-kw">new</span> <span class="tk-typ">StructuredTaskScope</span>.ShutdownOnFailure()) {
         Supplier&lt;User&gt;  user  = scope.fork(() -&gt; loadUser(req.userId()));
@@ -1903,7 +1966,7 @@ receipt.handle((result, ex) -&gt; ex != <span class="tk-kw">null</span> ? Receip
       <div class="q__explain"><code>volatile</code> only guarantees visibility of the latest write, not that the three-step increment is uninterruptible.</div>
     </div>
     <div class="q" data-q="2">
-      <div class="q__stem">Which single change is guaranteed to prevent deadlock?</div>
+      <div class="q__stem">Which change prevents circular wait when threads acquire several locks?</div>
       <div class="q__opts">
         <button class="q__opt" data-correct="false">Using more threads</button>
         <button class="q__opt" data-correct="true">Enforcing one global lock-acquisition order everywhere</button>
@@ -1957,7 +2020,7 @@ Comparator&lt;String&gt; c = (a, b) -&gt; a.length() - b.length();</code></pre>
 <span class="tk-kw">return</span> u.orElseThrow(() -&gt; <span class="tk-kw">new</span> <span class="tk-typ">NotFoundException</span>(id));</code></pre>
   <div class="callout callout--mistake reveal">
     <div class="callout__icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></div>
-    <div class="callout__body"><b class="h">Common mistake</b><p>Using <code>Optional</code> as a field or parameter type, and calling <code>.get()</code> without checking presence. It's designed as a <strong>return type</strong> for "maybe absent" results — nothing more.</p></div>
+    <div class="callout__body"><b class="h">Common mistake</b><p>Using <code>Optional</code> as a field or parameter type, and calling <code>.get()</code> without checking presence. It's designed as a <strong>return type</strong> for "maybe absent" results — prefer <code>orElse</code> for a simple fallback or <code>orElseGet</code> to compute a fallback only when empty.</p></div>
   </div>
 
   <p class="reveal">You can implement the <code>Collector</code> interface directly to define exactly how stream elements get accumulated — but reach for it only when the built-ins in <code>Collectors</code> genuinely don't fit. Almost always, they do.</p>
@@ -1971,16 +2034,16 @@ Comparator&lt;String&gt; c = (a, b) -&gt; a.length() - b.length();</code></pre>
           <tbody>
             <tr><td>8</td><td>Lambdas, Streams, Optional, default methods, java.time, CompletableFuture</td></tr>
             <tr><td>9</td><td>Module system (JPMS), <code>List.of()</code>, private interface methods</td></tr>
-            <tr><td>11 (LTS)</td><td><code>var</code>, HTTP Client, <code>String.strip/lines</code></td></tr>
+            <tr><td>11 (LTS)</td><td><code>var</code> in lambda parameters (local variables since 10), HTTP Client, <code>String.strip/lines</code></td></tr>
             <tr><td>14–16</td><td>Records, <code>switch</code> expressions, text blocks, pattern matching for <code>instanceof</code></td></tr>
-            <tr><td>17 (LTS)</td><td>Sealed classes, finalised pattern matching</td></tr>
+            <tr><td>17 (LTS)</td><td>Sealed classes. Pattern matching for instanceof was finalized in 16</td></tr>
             <tr><td>21 (LTS)</td><td>Virtual threads, pattern matching for <code>switch</code>, record patterns, sequenced collections</td></tr>
-            <tr><td>22–24</td><td>Unnamed variables &amp; patterns (<code>_</code>), stream gatherers (preview), class-file API, simplified <code>main</code> methods (preview)</td></tr>
-            <tr><td>25 (LTS)</td><td>Stream gatherers &amp; scoped values finalised, structured concurrency finalised, compact object headers, flexible constructor bodies, module import declarations</td></tr>
+            <tr><td>22–24</td><td>Unnamed variables &amp; patterns (<code>_</code>), stream gatherers and class-file API (final in 24), simplified <code>main</code> methods (preview)</td></tr>
+            <tr><td>25 (LTS)</td><td>Scoped values and compact source files finalized, structured concurrency in fifth preview, compact object headers, flexible constructor bodies, module import declarations</td></tr>
           </tbody>
         </table>
       </div>
-      <pre><code><span class="tk-com">// Record — immutable data carrier (Java 16)</span>
+      <pre><code><span class="tk-com">// Record — shallowly immutable data carrier (Java 16)</span>
 <span class="tk-kw">public</span> <span class="tk-kw">record</span> <span class="tk-typ">Point</span>(<span class="tk-typ">int</span> x, <span class="tk-typ">int</span> y) {}
 
 <span class="tk-com">// Switch expression + pattern matching (Java 21)</span>
@@ -1996,7 +2059,7 @@ Comparator&lt;String&gt; c = (a, b) -&gt; a.length() - b.length();</code></pre>
     <div class="summary__head">Quick summary</div>
     <ul>
       <li>A lambda only works because the target is a functional interface — exactly one abstract method.</li>
-      <li><code>Optional</code> is a return-type-only tool for "may be absent" — not a field, not a parameter.</li>
+      <li>Prefer Optional for return values when absence is an expected result.</li>
       <li>Records (16) and pattern matching (21) are the two changes most likely to show up in a modern-Java interview.</li>
     </ul>
   </div>
@@ -2008,7 +2071,7 @@ Comparator&lt;String&gt; c = (a, b) -&gt; a.length() - b.length();</code></pre>
     </div></div>
     <div class="flip"><div class="flip__inner">
       <div class="flip__face flip__face--front"><span>Record</span><span class="flip__hint">Tap to reveal</span></div>
-      <div class="flip__face flip__face--back"><p>An immutable data carrier — the compiler generates <code>equals()</code>, <code>hashCode()</code>, <code>toString()</code>, and field-named accessors.</p></div>
+      <div class="flip__face flip__face--back"><p>A shallowly immutable data carrier — the compiler generates <code>equals()</code>, <code>hashCode()</code>, <code>toString()</code>, and field-named accessors.</p></div>
     </div></div>
     <div class="flip"><div class="flip__inner">
       <div class="flip__face flip__face--front"><span>Method reference</span><span class="flip__hint">Tap to reveal</span></div>
@@ -2061,7 +2124,8 @@ Comparator&lt;String&gt; c = (a, b) -&gt; a.length() - b.length();</code></pre>
       <svg class="soft-arrow" viewBox="0 0 44 24"><path d="M2 12h34m0 0-8-7m8 7-8 7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <div class="soft-node is-accent"><b>collect()</b><span>terminal — runs it all</span></div>
     </div>
-    <p class="diagram-cap">Nothing to the left of <code>collect()</code> runs until it's called — that laziness is what lets <code>findFirst()</code>/<code>limit()</code> short-circuit instead of processing everything.</p>
+    <p class="diagram-cap"><code>filter</code> and <code>map</code> build a plan. The terminal operation requests elements. With <code>findFirst()</code>, processing can stop as soon as one result is found.</p>
+    <p class="diagram-cap">Trace <code>Stream.of(1, 2, 4).filter(n -&gt; n % 2 == 0).map(n -&gt; n * 10).findFirst()</code>. The filter rejects 1, then 2 becomes 20. The sequential pipeline returns <code>Optional[20]</code> without visiting 4.</p>
   </div>
 
   <pre class="reveal"><code><span class="tk-com">// grouping + counting</span>
@@ -2111,7 +2175,7 @@ Optional&lt;Emp&gt; highestPaid = emps.stream()
     <ul>
       <li>Streams are lazy — only a terminal operation triggers the pipeline to actually run.</li>
       <li><code>map</code> transforms one-to-one; <code>flatMap</code> transforms one-to-many and flattens.</li>
-      <li>Parallel streams ride the common ForkJoinPool — great for large CPU-bound work, a liability for almost everything else.</li>
+      <li>Parallel streams typically share a common pool. Measure performance with realistic data and concurrent requests.</li>
     </ul>
   </div>
 
@@ -2197,7 +2261,7 @@ Optional&lt;Emp&gt; highestPaid = emps.stream()
   </div>
 
   <h3 class="sub reveal" id="transactions">Transactions</h3>
-  <p class="reveal">Connections default to <code>autoCommit(true)</code> — every statement commits the instant it runs. For anything multi-step, disable it explicitly and control the boundary yourself.</p>
+  <p class="reveal">New JDBC connections default to auto-commit. Each statement commits when complete, which for a query can require closing its result set. For a transfer, group both updates in one transaction on the same connection.</p>
   <div class="code-window reveal">
     <div class="code-window__bar"><span class="d"></span><span class="d"></span><span class="d"></span><span class="fname">TransferService.java</span></div>
     <pre><code>con.setAutoCommit(<span class="tk-kw">false</span>);
@@ -2205,11 +2269,12 @@ Optional&lt;Emp&gt; highestPaid = emps.stream()
     debit(con, fromAccount, amount);
     credit(con, toAccount, amount);
     con.commit();
-} <span class="tk-kw">catch</span> (SQLException e) {
-    con.rollback();       <span class="tk-com">// undo both steps — all or nothing</span>
+} <span class="tk-kw">catch</span> (SQLException | RuntimeException e) {
+    try { con.rollback(); } catch (SQLException failure) { e.addSuppressed(failure); }
     <span class="tk-kw">throw</span> e;
 }</code></pre>
   </div>
+  <p>This snippet assumes a fresh connection owned by the caller and closed with try-with-resources. Each update must check the affected row count. If a debit updates zero accounts, throw before crediting the recipient.</p>
   <div class="callout callout--tip reveal">
     <div class="callout__icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 2.5l2.1 5.9 5.9 2.1-5.9 2.1L12 18.5l-2.1-5.9-5.9-2.1 5.9-2.1L12 2.5z" fill="currentColor"/></svg></div>
     <div class="callout__body"><b class="h">ACID — what the transfer above is actually guaranteeing</b><p><strong>A</strong>tomicity: debit and credit commit together, or — as in the <code>catch</code> block above — roll back together; money never vanishes mid-transfer. <strong>C</strong>onsistency: the transaction can only move the database from one valid state to another (balances still add up, constraints still hold). <strong>I</strong>solation: other transactions can't observe the transfer half-done, and exactly how strictly that's enforced is a dial — the isolation level, covered just below. <strong>D</strong>urability: once <code>commit()</code> returns, the transfer survives a crash a millisecond later, because it's on disk, not just in memory.</p></div>
@@ -2237,10 +2302,11 @@ Optional&lt;Emp&gt; highestPaid = emps.stream()
         <tr><td><code>REPEATABLE_READ</code></td><td>Prevented</td><td>Prevented</td><td>Possible</td></tr>
         <tr><td><code>SERIALIZABLE</code></td><td>Prevented</td><td>Prevented</td><td>Prevented</td></tr>
       </tbody>
+
     </table>
   </div>
   <p class="reveal"><code>READ_COMMITTED</code> is the practical default (Postgres and SQL Server both ship it) — it stops the genuinely dangerous case, reading data that might never actually get committed, while leaving room for concurrent throughput. <code>SERIALIZABLE</code> gives up the most concurrency in exchange for behaving as if every transaction ran one at a time, in some order.</p>
-
+  <p>These are SQL isolation guarantees. “Possible” means allowed by the level. A database can provide stronger behavior. PostgreSQL, for example, also prevents phantom reads at REPEATABLE READ.</p>
   <h3 class="sub reveal" id="batch-processing">Batch processing</h3>
   <pre class="reveal"><code>PreparedStatement ps = con.prepareStatement(<span class="tk-str">"INSERT INTO logs(msg) VALUES (?)"</span>);
 <span class="tk-kw">for</span> (String msg : messages) {
@@ -2252,12 +2318,12 @@ ps.executeBatch();          <span class="tk-com">// one round-trip for every row
   <h3 class="sub reveal" id="connection-pooling">Connection pooling</h3>
   <p class="reveal">Opening a connection is expensive — a fresh TCP handshake plus authentication, every time. A pool keeps a set of live connections ready to reuse.</p>
   <div class="duo reveal">
-    <div class="panel"><h4><span class="sw"></span>release() vs. close()</h4><ul><li><code>release()</code> returns the connection to the pool</li><li>It does <strong>not</strong> actually close the underlying socket</li><li>Calling raw <code>close()</code> on a pooled connection is exactly what returns it — the pool intercepts it</li></ul></div>
+    <div class="panel"><h4><span class="sw"></span>Returning a connection</h4><ul><li>Wrap the borrowed <code>Connection</code> in try-with-resources.</li><li>Its <code>close()</code> usually returns the handle to the pool. The physical connection can then serve another request.</li><li>Finish the transaction before closing.</li></ul></div>
     <div class="panel"><h4><span class="sw"></span>Health &amp; sizing</h4><ul><li>Validation query (<code>SELECT 1</code>) before handing out a connection</li><li>Min/max pool size to avoid overwhelming the DB</li><li>Timeout when the pool is exhausted, rather than blocking forever</li></ul></div>
   </div>
   <div class="callout callout--real reveal">
     <div class="callout__icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M8 12h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div>
-    <div class="callout__body"><b class="h">Real-world example</b><p><strong>HikariCP</strong> is Spring Boot's default pool and the fastest widely-used Java connection pool. A <strong>connection leak</strong> — code that borrows a connection and never releases it — is one of the most common causes of a production outage under load.</p></div>
+    <div class="callout__body"><b class="h">Real-world example</b><p><strong>HikariCP</strong> is Spring Boot's default pool. A <strong>connection leak</strong> — code that borrows a connection and never releases it — is one of the most common causes of a production outage under load.</p></div>
   </div>
 
   <div class="callout callout--mistake reveal">
@@ -2271,7 +2337,7 @@ ps.executeBatch();          <span class="tk-com">// one round-trip for every row
       <li>Always use <code>PreparedStatement</code> — never build SQL by string concatenation.</li>
       <li><code>autoCommit</code> defaults to <code>true</code>; disable it explicitly for any multi-step transaction, and use savepoints for partial rollback.</li>
       <li>Dirty read / non-repeatable read / phantom read are the three symptoms isolation levels are named to prevent.</li>
-      <li>Connection pooling exists because opening a connection is expensive — release, don't close; HikariCP is the modern default.</li>
+      <li>Close the borrowed JDBC connection on every path. A pool can reuse its physical connection.</li>
     </ul>
   </div>
 
@@ -2298,7 +2364,7 @@ ps.executeBatch();          <span class="tk-com">// one round-trip for every row
         <button class="q__opt" data-correct="false">Non-repeatable read</button>
         <button class="q__opt" data-correct="true">Phantom read</button>
       </div>
-      <div class="q__explain">A changed row <em>count</em> between two identical queries is the textbook definition of a phantom read — rows were inserted or deleted by another transaction in between.</div>
+      <div class="q__explain">A phantom changes which rows match the predicate after another transaction commits. A different count is one clue. Even with equal counts, a different set of matching rows can indicate a phantom.</div>
     </div>
     <div class="q" data-q="2">
       <div class="q__stem">Why is <code>con.close()</code> on a pooled connection usually safe to call, even though it sounds destructive?</div>
@@ -2367,7 +2433,7 @@ ps.executeBatch();          <span class="tk-com">// one round-trip for every row
   <p class="reveal">Java 7's NIO.2 replaced the old, error-prone <code>java.io.File</code> with <code>Path</code> and the static <code>Files</code> helper — clearer error handling, and most common operations in one line.</p>
   <pre class="reveal"><code><span class="tk-typ">Path</span> p = Paths.get(<span class="tk-str">"data.txt"</span>);
 List&lt;String&gt; lines = Files.readAllLines(p);
-Files.write(p, <span class="tk-str">"new content"</span>.getBytes(), StandardOpenOption.APPEND);
+Files.write(p, <span class="tk-str">"new content"</span>.getBytes(StandardCharsets.UTF_8), StandardOpenOption.APPEND);
 <span class="tk-typ">boolean</span> exists = Files.exists(p);</code></pre>
 
   <h3 class="sub reveal" id="channels-buffers-watchservice">Channels, buffers &amp; <code>WatchService</code></h3>
@@ -2420,13 +2486,13 @@ Files.write(p, <span class="tk-str">"new content"</span>.getBytes(), StandardOpe
       <div class="q__explain"><code>FileReader</code> already handles byte-to-character decoding. <code>BufferedReader</code>'s job is purely to batch up reads so you're not hitting the disk on every single character.</div>
     </div>
     <div class="q" data-q="2">
-      <div class="q__stem">You need to react instantly whenever a config file changes on disk, without polling. What's the right tool?</div>
+      <div class="q__stem">You need to receive notifications whenever a config file changes on disk, without polling. What's the right tool?</div>
       <div class="q__opts">
         <button class="q__opt" data-correct="false">A <code>Thread.sleep()</code> loop that re-reads the file every second</button>
         <button class="q__opt" data-correct="true"><code>WatchService</code></button>
         <button class="q__opt" data-correct="false"><code>BufferedReader</code></button>
       </div>
-      <div class="q__explain"><code>WatchService</code> is built exactly for this — the OS notifies your process on file-system events instead of you polling for changes.</div>
+      <div class="q__explain">Register a directory with WatchService, process events and reset the key. Delivery timing depends on the platform. On OVERFLOW, rescan because events may have been lost.</div>
     </div>
   </div>
 </section>
@@ -2458,16 +2524,16 @@ Files.write(p, <span class="tk-str">"new content"</span>.getBytes(), StandardOpe
   </div>
 
   <h3 class="sub reveal" id="classloader-subsystem">ClassLoader subsystem</h3>
-  <p class="reveal">Class loading is three ordered phases: <strong>Loading → Linking</strong> (verify, prepare, resolve) <strong>→ Initialization</strong>.</p>
+  <p class="reveal">The JVM loads the class, links it (verification, preparation and resolution), then initializes it before active use. Resolution can happen lazily. The diagram shows the usual delegation order for a class that the application loader has not yet loaded.</p>
   <div class="panel diagram-panel reveal">
     <div class="soft-flow">
-      <div class="soft-node"><b>Bootstrap</b><span>java.lang.*, native code</span></div>
+      <div class="soft-node is-accent"><b>Application</b><span>requests a class</span></div>
       <svg class="soft-arrow" viewBox="0 0 44 24"><path d="M2 12h34m0 0-8-7m8 7-8 7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <div class="soft-node"><b>Platform</b><span>javax.crypto, etc.</span></div>
+      <div class="soft-node"><b>Platform</b><span>platform modules</span></div>
       <svg class="soft-arrow" viewBox="0 0 44 24"><path d="M2 12h34m0 0-8-7m8 7-8 7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <div class="soft-node is-accent"><b>Application</b><span>your own classes</span></div>
+      <div class="soft-node"><b>Bootstrap</b><span>core classes</span></div>
     </div>
-    <p class="diagram-cap">The <strong>parent-delegation model</strong>: a loader asks its parent first. This is why application code can never shadow <code>java.lang.String</code> — Bootstrap already has the real one loaded before Application ever gets a chance.</p>
+    <p class="diagram-cap">Follow the arrows to ask a parent first. If the parent cannot load your <code>Main</code> class, the application loader looks on the class path. A custom loader can use another strategy.</p>
   </div>
 
   <h3 class="sub reveal" id="runtime-memory-areas">Runtime memory areas</h3>
@@ -2476,7 +2542,7 @@ Files.write(p, <span class="tk-str">"new content"</span>.getBytes(), StandardOpe
       <thead><tr><th>Area</th><th>Shared?</th><th>Stores</th></tr></thead>
       <tbody>
         <tr><td><strong>Heap</strong></td><td>Yes</td><td>Every object and array — GC-managed</td></tr>
-        <tr><td><strong>Method Area / Metaspace</strong></td><td>Yes</td><td>Class metadata, static vars (native memory since Java 8)</td></tr>
+        <tr><td><strong>Method Area / Metaspace</strong></td><td>Yes</td><td>HotSpot stores class metadata in native Metaspace. Static field values live with the Class object on the heap.</td></tr>
         <tr><td><strong>Stack</strong></td><td>No — per thread</td><td>Frames: locals, operands, partial results</td></tr>
         <tr><td><strong>PC register</strong></td><td>No</td><td>Address of the currently executing instruction</td></tr>
       </tbody>
@@ -2488,6 +2554,7 @@ Files.write(p, <span class="tk-str">"new content"</span>.getBytes(), StandardOpe
   </div>
 
   <h3 class="sub reveal" id="heap-generations-gc">Heap generations &amp; GC</h3>
+  <p>This simulation uses a simplified generational heap. Each square is one object. Follow the survivors through two young collections. We promote at age two for illustration. Real thresholds and regions depend on the collector.</p>
   <p class="reveal"><strong>Generational hypothesis:</strong> most objects die young. New objects are born in <strong>Eden</strong>; survivors copy between two survivor spaces, then get promoted to <strong>Old Gen</strong> after surviving enough cycles.</p>
   <div class="panel diagram-panel reveal">
     <div class="gcsim">
@@ -2510,7 +2577,7 @@ Files.write(p, <span class="tk-str">"new content"</span>.getBytes(), StandardOpe
           </div>
         </div>
         <div class="gcsim__region" id="gcsimOld">
-          <div class="gcsim__region-head"><span class="gcsim__region-name">Old Gen</span><span class="gcsim__region-note">Major/Full GC here</span></div>
+          <div class="gcsim__region-head"><span class="gcsim__region-name">Old Gen</span><span class="gcsim__region-note">Longer-lived objects</span></div>
           <div class="bars__track"><div class="bars__fill success" id="gcsimOldBar" style="width:50%"></div></div>
           <div class="gcsim__slots" id="gcsimOldSlots">
             <div class="gcsim__slot gcsim__slot--old"><div class="gcsim__chip"></div></div><div class="gcsim__slot gcsim__slot--old"><div class="gcsim__chip"></div></div><div class="gcsim__slot gcsim__slot--old"></div><div class="gcsim__slot gcsim__slot--old"></div>
@@ -2524,12 +2591,12 @@ Files.write(p, <span class="tk-str">"new content"</span>.getBytes(), StandardOpe
     <table>
       <thead><tr><th>Collector</th><th>Best for</th><th>Notes</th></tr></thead>
       <tbody>
-        <tr><td><strong>Mark &amp; Sweep</strong></td><td>The base algorithm</td><td>Marks live (reachable) objects, sweeps everything else — every collector below builds on this idea</td></tr>
+        <tr><td><strong>Mark &amp; Sweep</strong></td><td>One collection strategy</td><td>Marks live (reachable) objects, sweeps everything else. Other strategies copy or compact live objects</td></tr>
         <tr><td>Serial</td><td>Small heaps, single CPU</td><td>Stop-the-world, one GC thread</td></tr>
         <tr><td>Parallel</td><td>Batch jobs</td><td>Multiple GC threads, maximises throughput</td></tr>
-        <tr><td>CMS</td><td>Legacy low-pause use cases</td><td>Concurrent Mark Sweep — deprecated since Java 9</td></tr>
-        <tr><td>G1 (default since 9)</td><td>Large heaps, balanced</td><td>Region-based, predictable pause targets</td></tr>
-        <tr><td>ZGC / Shenandoah</td><td>Very large heaps, low latency</td><td>Sub-millisecond, mostly concurrent</td></tr>
+        <tr><td>CMS</td><td>Legacy low-pause use cases</td><td>Concurrent Mark Sweep — deprecated in Java 9 and removed in Java 14</td></tr>
+        <tr><td>G1 (typical server default since 9)</td><td>Large heaps, balanced</td><td>Region-based, predictable pause targets</td></tr>
+        <tr><td>ZGC / Shenandoah</td><td>Very large heaps, low latency</td><td>Mostly concurrent, designed for short pauses</td></tr>
       </tbody>
     </table>
   </div>
@@ -2537,8 +2604,8 @@ Files.write(p, <span class="tk-str">"new content"</span>.getBytes(), StandardOpe
   <h3 class="sub reveal" id="reference-strength-leaks">Reference strength &amp; leaks</h3>
   <div class="duo reveal">
     <div class="panel"><h4><span class="sw"></span>Strong</h4><ul><li>Default — never GC'd while reachable</li></ul></div>
-    <div class="panel"><h4><span class="sw"></span>Soft</h4><ul><li>Cleared only under memory pressure</li><li>Good fit for caches</li></ul></div>
-    <div class="panel"><h4><span class="sw"></span>Weak</h4><ul><li>Cleared at the very next GC</li><li><code>WeakHashMap</code></li></ul></div>
+    <div class="panel"><h4><span class="sw"></span>Soft</h4><ul><li>The collector may clear softly reachable objects</li><li>Prefer explicit cache size limits for predictable eviction</li></ul></div>
+    <div class="panel"><h4><span class="sw"></span>Weak</h4><ul><li>Cleared when the GC detects weak reachability</li><li><code>WeakHashMap</code></li></ul></div>
     <div class="panel"><h4><span class="sw"></span>Phantom</h4><ul><li>Post-finalization cleanup hooks</li></ul></div>
   </div>
   <div class="callout callout--mistake reveal">
@@ -2563,7 +2630,7 @@ Files.write(p, <span class="tk-str">"new content"</span>.getBytes(), StandardOpe
     <ul>
       <li>Class loading is Loading → Linking → Initialization, with parent-delegation preventing core classes from being shadowed.</li>
       <li>Most objects die in Eden; only long-lived survivors reach the slower-to-collect Old Gen.</li>
-      <li>Mark &amp; Sweep is the base algorithm every collector (Serial, Parallel, G1, ZGC) builds on.</li>
+      <li>Collectors identify live objects through reachability. They can reclaim space by sweeping, copying or compacting.</li>
       <li>A "leak" in Java just means reachable-but-unwanted — static collections, forgotten listeners, un-removed <code>ThreadLocal</code>s.</li>
     </ul>
   </div>
@@ -2571,7 +2638,7 @@ Files.write(p, <span class="tk-str">"new content"</span>.getBytes(), StandardOpe
   <div class="deck-row reveal">
     <div class="flip"><div class="flip__inner">
       <div class="flip__face flip__face--front"><span>Parent-delegation model</span><span class="flip__hint">Tap to reveal</span></div>
-      <div class="flip__face flip__face--back"><p>A class loader always asks its parent to load a class first — protects core classes from being shadowed.</p></div>
+      <div class="flip__face flip__face--back"><p>Standard parent-first delegation checks for a loaded class, then asks the parent — protects core classes from being shadowed.</p></div>
     </div></div>
     <div class="flip"><div class="flip__inner">
       <div class="flip__face flip__face--front"><span>Minor vs. Major GC</span><span class="flip__hint">Tap to reveal</span></div>
@@ -2583,7 +2650,7 @@ Files.write(p, <span class="tk-str">"new content"</span>.getBytes(), StandardOpe
     </div></div>
     <div class="flip"><div class="flip__inner">
       <div class="flip__face flip__face--front"><span>Soft reference</span><span class="flip__hint">Tap to reveal</span></div>
-      <div class="flip__face flip__face--back"><p>Cleared only when the JVM is genuinely low on memory — the standard building block for a memory-sensitive cache.</p></div>
+      <div class="flip__face flip__face--back"><p>The GC may clear softly reachable objects at its discretion. Use explicit limits for predictable caching.</p></div>
     </div></div>
   </div>
 
@@ -2598,13 +2665,13 @@ Files.write(p, <span class="tk-str">"new content"</span>.getBytes(), StandardOpe
       <div class="q__explain">Every request for <code>java.lang.String</code> travels up to Bootstrap first, which already has it loaded — Application never even gets a chance to load a fake one.</div>
     </div>
     <div class="q" data-q="2">
-      <div class="q__stem">Which reference type best fits an in-memory cache that should shrink automatically under memory pressure?</div>
+      <div class="q__stem">Which reference lets the collector retain an otherwise unreachable object at its discretion until memory is needed?</div>
       <div class="q__opts">
         <button class="q__opt" data-correct="false">Strong</button>
         <button class="q__opt" data-correct="true">Soft</button>
         <button class="q__opt" data-correct="false">Weak</button>
       </div>
-      <div class="q__explain">Soft references are cleared only when the JVM is genuinely low on memory — exactly the "keep it unless we really need the space" behaviour a cache wants.</div>
+      <div class="q__explain">A soft reference may survive multiple collections. The collector decides when to clear it. This gives no predictable cache lifetime.</div>
     </div>
   </div>
 </section>
@@ -2627,7 +2694,7 @@ Files.write(p, <span class="tk-str">"new content"</span>.getBytes(), StandardOpe
     <table>
       <thead><tr><th>Pattern</th><th>Intent</th><th>Java / Spring example</th></tr></thead>
       <tbody>
-        <tr><td><strong>Singleton</strong></td><td>One instance, global access</td><td>Spring beans (default scope), <code>Runtime</code></td></tr>
+        <tr><td><strong>Singleton</strong></td><td>One instance, global access</td><td>Spring default scope (one per bean definition per container), <code>Runtime</code></td></tr>
         <tr><td><strong>Factory Method</strong></td><td>Defer instantiation to a subclass</td><td><code>Calendar.getInstance()</code></td></tr>
         <tr><td><strong>Builder</strong></td><td>Assemble a complex object step-by-step</td><td><code>StringBuilder</code>, Lombok <code>@Builder</code>, Spring request/response objects</td></tr>
         <tr><td><strong>Prototype</strong></td><td>Clone an existing object</td><td><code>Object.clone()</code>, prototype-scoped beans</td></tr>
@@ -2788,7 +2855,7 @@ Files.write(p, <span class="tk-str">"new content"</span>.getBytes(), StandardOpe
   <details class="iq-item reveal" id="iq-interview-03">
     <summary><span class="iq-num">03</span><div class="iq-q-wrap"><span class="iq-tag iq-tag--trap">Trap</span><span class="iq-q">Why can calling <code>String.intern()</code> make performance <em>worse</em>, not better?</span></div><div class="iq-chevron"><svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div></summary>
     <div class="iq-body">
-      <p>The intuition is "pooling saves memory, so interning everything should help." But the string pool has a cost too: it's a fixed-size hash table (tunable via <code>-XX:StringTableSize</code>, but still finite), and interning a string that's genuinely unique — say, a parsed UUID or a request ID — just permanently grows the pool with an entry that will <strong>never be reused</strong> and, in older JVMs living in PermGen, could itself contribute to memory pressure that's harder to reclaim than an ordinary heap object.</p>
+      <p>Calling <code>intern()</code> requires a lookup in a JVM-managed string table. With mostly unique request IDs, you pay for hashing and lookup while sharing very little. Modern HotSpot can grow the table and collect unused interned strings.</p>
       <p>Interning pays off only when you know a large number of <em>duplicate</em> values are likely (e.g. parsing a file where the same handful of category strings repeat thousands of times). Interning high-cardinality, mostly-unique strings is a textbook example of applying a memory optimisation exactly backwards.</p>
     </div>
   </details>
@@ -2822,9 +2889,9 @@ Files.write(p, <span class="tk-str">"new content"</span>.getBytes(), StandardOpe
   <details class="iq-item reveal" id="iq-interview-07">
     <summary><span class="iq-num">07</span><div class="iq-q-wrap"><span class="iq-tag iq-tag--scenario">Scenario</span><span class="iq-q">You insert 1,000,000 entries into <code>new HashMap&lt;&gt;()</code> with no initial capacity specified. What actually happens internally, and why is it slower than it needs to be?</span></div><div class="iq-chevron"><svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div></summary>
     <div class="iq-body">
-      <p>Default capacity is 16 with a 0.75 load factor. Every time size exceeds capacity × 0.75, the table <strong>doubles and every single entry gets rehashed into the new table</strong> — 16 → 32 → 64 → 128 ... all the way past 1,000,000. That's roughly 17 resize events, each one re-inserting every entry that exists at that point. The total rehashing work across all those resizes is proportional to the final size, so it's not catastrophic asymptotically — but it's a large constant-factor waste of CPU and allocates and discards 17 progressively larger backing arrays along the way.</p>
-      <pre class="reveal"><code><span class="tk-com">// Skips every intermediate resize — the constructor rounds up to a suitable power-of-two capacity</span>
-<span class="tk-kw">new</span> HashMap&lt;&gt;(<span class="tk-fn">1_000_000</span>);</code></pre>
+      <p>In OpenJDK, a default map starts with 16 buckets on first insertion. At a load factor of 0.75, capacity 1,048,576 holds 786,432 entries before threshold-based growth. For a million mappings, use the factory below. Resizing redistributes entries using their stored hashes.</p>
+      <pre class="reveal"><code>// Java 19+ — size by expected mappings
+Map&lt;Integer, String&gt; users = HashMap.newHashMap(1_000_000);</code></pre>
       <p>Pre-sizing when the count is known ahead of time is a cheap, real optimisation that shows up constantly in bulk-loading code — bulk API responses, ETL jobs, cache warm-up.</p>
     </div>
   </details>
@@ -2832,7 +2899,7 @@ Files.write(p, <span class="tk-str">"new content"</span>.getBytes(), StandardOpe
   <details class="iq-item reveal" id="iq-interview-08">
     <summary><span class="iq-num">08</span><div class="iq-q-wrap"><span class="iq-tag iq-tag--trap">Trap</span><span class="iq-q">A custom key class's <code>equals()</code> compares every field, but its <code>hashCode()</code> only hashes one of them. What's the concrete production symptom?</span></div><div class="iq-chevron"><svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div></summary>
     <div class="iq-body">
-      <p>This one is subtle precisely because it doesn't violate the equals/hashCode contract — the contract only requires that equal objects produce equal hashes, and a hash based on a subset of the equality-determining fields is still <em>consistent</em> in that narrower sense; it's just a bad hash. The real-world symptom: <strong>the map still works correctly, just badly</strong>. Every key with the same value for that one hashed field lands in the same bucket regardless of how different their other fields are — turning what should be a near-uniform O(1) map into one with a few enormous buckets and many empty ones, degrading toward O(n) lookups for the popular values.</p>
+      <p>This is subtle because it doesn't violate the equals/hashCode contract — the contract only requires that equal objects produce equal hashes, and a hash based on a subset of the equality-determining fields is still <em>consistent</em> in that narrower sense; it's just a bad hash. The real-world symptom: <strong>the map still works correctly, just badly</strong>. Every key with the same value for that one hashed field lands in the same bucket regardless of how different their other fields are — turning what should be a near-uniform O(1) map into one with a few enormous buckets and many empty ones, degrading toward O(n) lookups for the popular values.</p>
       <p>This is nastier than a broken contract because nothing ever throws, no test written against small data catches it, and it only shows up as a mysterious latency cliff once the map has enough real-world entries clustered on that one field's common values (e.g. hashing only a <code>country</code> field on a global user base — everyone in your two largest markets lands in the same two buckets).</p>
     </div>
   </details>
@@ -2841,7 +2908,7 @@ Files.write(p, <span class="tk-str">"new content"</span>.getBytes(), StandardOpe
     <summary><span class="iq-num">09</span><div class="iq-q-wrap"><span class="iq-tag iq-tag--tradeoff">Trade-off</span><span class="iq-q">Is <code>ConcurrentHashMap</code> not being fail-fast a bug, or a deliberate design choice?</span></div><div class="iq-chevron"><svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div></summary>
     <div class="iq-body">
       <p>Deliberate — and arguably the entire point. Fail-fast (throwing <code>ConcurrentModificationException</code>) exists to surface bugs early in <em>single-threaded-assumption</em> code, where concurrent mutation during iteration signals a real logic error. But <code>ConcurrentHashMap</code> is explicitly built to be mutated by many threads at once — that's its whole reason to exist — so treating a concurrent write during iteration as an error would make the class unusable for its own core purpose.</p>
-      <p>The trade-off: iterators are <em>weakly consistent</em> instead — they're guaranteed not to throw, and guaranteed to reflect the state at some point during the iteration, but may or may not reflect writes that happened after the iterator was created. You give up "the iteration is a perfect snapshot" in exchange for "the iteration never blocks other threads and never throws," which is the correct trade for a map designed around concurrent access.</p>
+      <p>A ConcurrentHashMap iterator can observe updates while it runs. It does not throw ConcurrentModificationException for those updates. To produce a report for one point in time, coordinate writers while taking a copy.</p>
     </div>
   </details>
 
@@ -2874,7 +2941,7 @@ Files.write(p, <span class="tk-str">"new content"</span>.getBytes(), StandardOpe
     <summary><span class="iq-num">12</span><div class="iq-q-wrap"><span class="iq-tag iq-tag--scenario">Scenario</span><span class="iq-q">You inherit a codebase with <code>synchronized(this)</code> scattered across many classes, and occasional production deadlocks. How do you fix it without a full rewrite?</span></div><div class="iq-chevron"><svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div></summary>
     <div class="iq-body">
       <p>The underlying problem: <code>synchronized(this)</code> locks on the object's own public monitor — anyone holding a reference to that object can lock on it too, from completely unrelated code, creating lock-ordering dependencies you can't see or control from inside the class. That's exactly the setup for accidental circular wait between two objects that happen to call into each other under load.</p>
-      <p>The pragmatic, incremental fix — not a rewrite — is to replace <code>this</code> as the lock with a <strong>private, dedicated lock object</strong> per class (<code>private final Object lock = new Object();</code>), which immediately removes the "anyone can lock on my monitor" exposure without touching the surrounding logic. Where two locks genuinely must be held together, enforce one fixed global acquisition order across the whole codebase — the cheapest real deadlock prevention available, and it can be rolled out class-by-class rather than all at once.</p>
+      <p>The pragmatic, incremental fix — not a rewrite — is to replace <code>this</code> as the lock with a <strong>private, dedicated lock object</strong> per instance for instance state (<code>private final Object lock = new Object();</code>), which immediately removes the "anyone can lock on my monitor" exposure without touching the surrounding logic. Where two locks genuinely must be held together, enforce one fixed global acquisition order across the whole codebase — the cheapest real deadlock prevention available, and it can be rolled out class-by-class rather than all at once.</p>
     </div>
   </details>
 
@@ -2889,7 +2956,7 @@ Files.write(p, <span class="tk-str">"new content"</span>.getBytes(), StandardOpe
   <details class="iq-item reveal" id="iq-interview-14">
     <summary><span class="iq-num">14</span><div class="iq-q-wrap"><span class="iq-tag iq-tag--trap">Guess the output</span><span class="iq-q">Two threads each run <code>for (int i = 0; i &lt; 100_000; i++) total++;</code> on a shared, plain <code>int total</code>. What does <code>total</code> equal at the end?</span></div><div class="iq-chevron"><svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div></summary>
     <div class="iq-body">
-      <p>Almost certainly <strong>less than 200,000</strong> — and not the same number on every run. <code>total++</code> is read, increment, write — three separate steps. Two threads can both read the same value, both compute the same incremented result, and both write it back, so one thread's increment is silently lost. Run it enough times and you'll see a different final total on almost every execution — that non-determinism <em>is</em> the answer, not "it's fine because it's just addition."</p>
+      <p><strong>200,000 is possible but not guaranteed.</strong> Both threads can read 5 and write 6, losing one increment. After both threads finish, joining them ensures visibility but cannot recover lost updates.</p>
       <p>Fix with <code>AtomicInteger.incrementAndGet()</code> (lock-free, CAS-based) or a <code>synchronized</code> block around the increment — <code>volatile</code> alone would <em>not</em> fix this, since it only adds visibility, not atomicity for the compound read-modify-write.</p>
     </div>
   </details>
@@ -2915,8 +2982,8 @@ Files.write(p, <span class="tk-str">"new content"</span>.getBytes(), StandardOpe
   <details class="iq-item reveal" id="iq-interview-17">
     <summary><span class="iq-num">17</span><div class="iq-q-wrap"><span class="iq-tag iq-tag--trap">Guess the output</span><span class="iq-q"><code>Integer a = 127, b = 127; Integer c = 128, d = 128; System.out.println((a == b) + " " + (c == d));</code></span></div><div class="iq-chevron"><svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div></summary>
     <div class="iq-body">
-      <p>Prints <code>true false</code>. The JLS mandates caching for autoboxed <code>Integer</code> values from −128 to 127 (implementations may cache more, but never less), so <code>a</code> and <code>b</code> autobox to the <em>same</em> cached object — <code>==</code> is true. 128 is outside that guaranteed range, so <code>c</code> and <code>d</code> autobox to two distinct heap objects — <code>==</code> is false, even though both hold the value 128.</p>
-      <p>The trap in interviews specifically: candidates who've memorised "127 is the boundary" often can't explain <em>why</em> — it's not arbitrary, it's simply the largest value expressible with the range chosen for the cache, tuned as a reasonable trade-off for how common small integers are in real code (loop counters, small IDs, flags) versus the memory cost of caching a wider range.</p>
+      <p>The first comparison prints <code>true</code>. The second usually prints <code>false</code> on default HotSpot, but <code>true</code> is legal because the cache can include 128.</p>
+      <p>The language guarantees identity for boxing integer constant expressions from −128 through 127. Use <code>Objects.equals</code> for a value comparison regardless of caching.</p>
     </div>
   </details>
 
@@ -2965,8 +3032,8 @@ Files.write(p, <span class="tk-str">"new content"</span>.getBytes(), StandardOpe
   <details class="iq-item reveal" id="iq-interview-22">
     <summary><span class="iq-num">22</span><div class="iq-q-wrap"><span class="iq-tag iq-tag--tradeoff">Trade-off</span><span class="iq-q">Why would leaving <code>autoCommit</code> enabled during a bulk insert of 10,000 rows make it dramatically slower than disabling it first?</span></div><div class="iq-chevron"><svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div></summary>
     <div class="iq-body">
-      <p>With <code>autoCommit(true)</code> (the default), <strong>every single insert commits as its own transaction</strong> — meaning every row forces the database to flush its transaction log to durable storage before returning. Ten thousand rows means ten thousand durability-guaranteeing disk flushes, and that fsync cost, not the actual insert work, dominates the total time.</p>
-      <p>Disabling <code>autoCommit</code>, running all 10,000 inserts (ideally batched with <code>addBatch()</code>/<code>executeBatch()</code> too), and committing once turns that into a single flush at the end — the same durability guarantee for the whole batch, at a fraction of the cost. This is a direct, measurable illustration of exactly why the JDBC chapter treats <code>autoCommit</code> defaults as a performance question, not just a correctness one.</p>
+      <p>With auto-commit, separate insert statements each incur transaction overhead. Durable commits can involve log synchronization, though databases may group flushes.</p>
+      <p>Batch statements to reduce round trips. Choose the transaction size separately. One commit gives all-or-nothing behavior, while smaller transactions can reduce lock duration if partial completion is acceptable.</p>
     </div>
   </details>
 
@@ -3009,7 +3076,7 @@ Files.write(p, <span class="tk-str">"new content"</span>.getBytes(), StandardOpe
   <details class="iq-item reveal" id="iq-interview-27">
     <summary><span class="iq-num">27</span><div class="iq-q-wrap"><span class="iq-tag iq-tag--trap">Trap</span><span class="iq-q">A developer adds <code>.parallelStream()</code> inside a web request handler to "speed things up." Under real concurrent load, requests start timing out. Why?</span></div><div class="iq-chevron"><svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div></summary>
     <div class="iq-body">
-      <p>Every <code>parallelStream()</code> call in the entire JVM — across every request, every thread — shares <strong>one common <code>ForkJoinPool</code></strong>, sized by default to the number of CPU cores. Under a single request, or in a benchmark, this looks like a speedup. Under real concurrent traffic, every simultaneous request is now competing for that same small, shared pool — and if any of the parallelised work happens to block (a nested blocking call, I/O, a lock wait), it can starve the pool for <em>every other request in the system</em> using parallel streams at that moment, not just its own.</p>
+      <p>Parallel streams generally use the common ForkJoinPool when started on ordinary request threads. Blocking work can occupy workers needed by unrelated requests. Measure latency under concurrent load before choosing parallelism.</p>
       <p>This is precisely why parallel streams are a poor fit for request-scoped work in a server: the pool isn't yours, it's shared JVM-wide infrastructure, and the "it worked in my local test" result comes from testing without the contention that production concurrency actually creates.</p>
     </div>
   </details>
@@ -3046,22 +3113,22 @@ Files.write(p, <span class="tk-str">"new content"</span>.getBytes(), StandardOpe
         <tr><td>String</td><td>Immutable, pooled, security-motivated — use <code>StringBuilder</code> for loops</td></tr>
         <tr><td>Shallow vs. deep copy</td><td><code>clone()</code> is shallow by default — deep-copy mutable fields yourself</td></tr>
         <tr><td><code>transient</code> / <code>serialVersionUID</code></td><td>Skip a field from serialization / pin a version fingerprint — declare the UID explicitly</td></tr>
-        <tr><td>HashMap</td><td>Capacity 16, load factor 0.75, treeifies past 8 chained entries, doubles on resize</td></tr>
+        <tr><td>HashMap</td><td>Default load factor 0.75. A collision can grow a chain, trigger a resize or lead to tree conversion.</td></tr>
         <tr><td>LRU cache recipe</td><td><code>LinkedHashMap</code>(access-order) + override <code>removeEldestEntry()</code></td></tr>
         <tr><td>Generics</td><td>Erased to <code>Object</code>/bound at compile time — PECS for wildcards</td></tr>
-        <tr><td>Checked vs. unchecked</td><td>Compile-time recoverable condition vs. runtime programming bug</td></tr>
+        <tr><td>Checked vs. unchecked</td><td>Checked exceptions require catch or declaration. RuntimeException and Error subclasses are unchecked.</td></tr>
         <tr><td><code>finally</code></td><td>Usually runs (not on <code>System.exit()</code>) — a return/throw inside it can override the try block</td></tr>
         <tr><td>Happens-before</td><td>The JMM's visibility ordering guarantee — missing edges are most "impossible" concurrency bugs</td></tr>
         <tr><td>volatile vs. synchronized</td><td>Visibility only vs. visibility + atomicity (with blocking)</td></tr>
-        <tr><td>Deadlock</td><td>All 4 Coffman conditions at once; break lock ordering to prevent, <code>jstack</code> to detect</td></tr>
-        <tr><td>Structured concurrency</td><td><code>StructuredTaskScope</code>: children bound to one block — fail or succeed together</td></tr>
-        <tr><td>Optional</td><td>Return-type only, for "maybe absent" — never a field or parameter</td></tr>
+        <tr><td>Deadlock</td><td>Prevent circular wait by acquiring shared locks in a consistent global order.</td></tr>
+        <tr><td>Structured concurrency</td><td>StructuredTaskScope groups related tasks. The Java 21 example requires preview flags.</td></tr>
+        <tr><td>Optional</td><td>Use Optional primarily for return values that may be absent.</td></tr>
         <tr><td>Stream</td><td>Lazy pipeline; nothing runs until the terminal operation</td></tr>
         <tr><td>JDBC transactions</td><td><code>autoCommit</code> defaults <code>true</code>; disable for multi-step; savepoints for partial rollback</td></tr>
-        <tr><td>Isolation symptoms</td><td>Dirty read (uncommitted) / non-repeatable read (value changes) / phantom (row count changes)</td></tr>
-        <tr><td>Connection pool</td><td>Opening is expensive; release ≠ close; HikariCP is Spring Boot's default</td></tr>
+        <tr><td>Isolation symptoms</td><td>Dirty read (uncommitted) / non-repeatable read (value changes) / phantom (matching row set changes)</td></tr>
+        <tr><td>Connection pool</td><td>Use try-with-resources. Closing a borrowed handle normally returns it to the pool.</td></tr>
         <tr><td>NIO.2</td><td><code>Path</code>/<code>Files</code> replaced <code>java.io.File</code>; <code>WatchService</code> for FS events without polling</td></tr>
-        <tr><td>GC generations</td><td>Eden → Survivor → Old; most objects die young; Mark &amp; Sweep is the base algorithm</td></tr>
+        <tr><td>GC generations</td><td>Young survivors may move to old regions. Layout and reclamation depend on the collector.</td></tr>
         <tr><td>Metaspace</td><td>Replaced PermGen (Java 8), native memory, grows dynamically</td></tr>
         <tr><td>Design patterns</td><td>Creational = how it's made; structural = how it's composed; behavioural = how it communicates</td></tr>
         <tr><td>Break a Singleton</td><td>Reflection, serialization, cloning — enum singleton is immune to all three</td></tr>
@@ -3069,7 +3136,7 @@ Files.write(p, <span class="tk-str">"new content"</span>.getBytes(), StandardOpe
         <tr><td>Isolation levels</td><td><code>READ_UNCOMMITTED</code> → <code>SERIALIZABLE</code>, each preventing one more of dirty/non-repeatable/phantom reads</td></tr>
         <tr><td><code>wait()</code>/<code>notify()</code></td><td>Guard the condition with a <code>while</code> loop, never <code>if</code> — <code>BlockingQueue</code> is the modern, safer equivalent</td></tr>
         <tr><td><code>ReentrantLock</code></td><td>Adds <code>tryLock(timeout)</code>, interruptible locking, and multiple <code>Condition</code>s over plain <code>synchronized</code></td></tr>
-        <tr><td>ExecutorService shutdown</td><td><code>shutdown()</code> stops new work; <code>shutdownNow()</code> interrupts now; <code>awaitTermination()</code> blocks until done</td></tr>
+        <tr><td>ExecutorService shutdown</td><td><code>shutdown()</code> stops new work; <code>shutdownNow()</code> requests interruption; <code>awaitTermination()</code> blocks until done</td></tr>
         <tr><td>CompletableFuture</td><td><code>thenApply</code> transforms, <code>thenCompose</code> flattens a nested future, <code>thenCombine</code> merges two independent ones</td></tr>
         <tr><td><code>reduce()</code></td><td>Folds a stream to one value via identity + accumulator; no identity given → returns <code>Optional</code></td></tr>
         <tr><td>Primitive streams</td><td><code>IntStream</code>/<code>LongStream</code>/<code>DoubleStream</code> avoid the boxing cost of a <code>Stream&lt;Integer&gt;</code></td></tr>
@@ -3078,7 +3145,7 @@ Files.write(p, <span class="tk-str">"new content"</span>.getBytes(), StandardOpe
         <tr><td>Custom exceptions</td><td>Extend <code>RuntimeException</code> unless callers must be forced to handle it; add context fields, not just a message</td></tr>
         <tr><td>Exception cost</td><td>Constructing one captures the full stack trace — never use exceptions for ordinary control flow</td></tr>
         <tr><td>OOM diagnosis</td><td>The text after <code>OutOfMemoryError:</code> (heap / Metaspace / GC overhead limit) tells you which region to investigate</td></tr>
-        <tr><td>Decorator in the JDK</td><td><code>BufferedReader</code> wrapping <code>FileReader</code> IS the Decorator pattern — <code>java.io</code> has used it since Java 1.0</td></tr>
+        <tr><td>Decorator in the JDK</td><td><code>BufferedReader</code> wrapping <code>FileReader</code> IS the Decorator pattern — <code>java.io</code> has used it since Java 1.1</td></tr>
       </tbody>
     </table>
   </div>
@@ -3110,13 +3177,25 @@ function toggleContents(){
 }
 document.addEventListener("keydown",function(e){ if(e.key==="Escape") closeContents(); });
 
+document.querySelectorAll(".flip").forEach(function(card){
+  card.setAttribute("role","button");
+  card.tabIndex=0;
+  function update(){
+    var open=card.classList.contains("is-flipped");
+    card.setAttribute("aria-pressed",String(open));
+    card.querySelector(".flip__face--front").setAttribute("aria-hidden",String(open));
+    card.querySelector(".flip__face--back").setAttribute("aria-hidden",String(!open));
+  }
+  update();
+  card.addEventListener("click",function(){card.classList.toggle("is-flipped");update();});
+  card.addEventListener("keydown",function(e){
+    if(e.key==="Enter" || e.key===" "){e.preventDefault();card.click();}
+  });
+});
 document.addEventListener("click",function(e){
   if(e.target.closest("#contentsBtn")){ toggleContents(); return; }
   if(e.target.closest(".contents-link")){ closeContents(); return; }
   if(contentsEl.classList.contains("is-open") && !e.target.closest(".contents-panel")){ closeContents(); }
-
-  var fc=e.target.closest(".flip");
-  if(fc){ fc.classList.toggle("is-flipped"); return; }
 
   var opt=e.target.closest(".q__opt");
   if(opt && !opt.disabled){
@@ -3127,7 +3206,11 @@ document.addEventListener("click",function(e){
       else if(o===opt) o.classList.add("incorrect");
     });
     var ex=group.querySelector(".q__explain");
-    if(ex) ex.classList.add("is-shown");
+    if(ex){
+      ex.classList.add("is-shown");
+      ex.setAttribute("role","status");
+      ex.prepend(opt.getAttribute("data-correct")==="true" ? "Correct. " : "Review the highlighted answer. ");
+    }
   }
 });
 
@@ -3142,8 +3225,8 @@ document.addEventListener("click",function(e){
     "runnable": { title: "RUNNABLE &mdash; the hub", body: "Eligible to run. The JVM scheduler decides when it actually gets CPU time — Java doesn't distinguish \"running right now\" from \"ready and waiting for a turn,\" both count as RUNNABLE." },
     "terminated": { title: "TERMINATED", body: "<code>run()</code> has returned, or the thread died from an uncaught exception. This is final — a terminated thread can never restart; you'd need a brand new <code>Thread</code> object." },
     "blocked": { title: "BLOCKED", body: "Waiting to enter a <code>synchronized</code> block or method because another thread already holds that monitor lock. Returns to RUNNABLE the instant the lock is released and it wins the race to acquire it." },
-    "waiting": { title: "WAITING", body: "Waiting indefinitely for another thread to act — via <code>Object.wait()</code> with no timeout, <code>Thread.join()</code>, or <code>LockSupport.park()</code>. Only <code>notify()</code>/<code>notifyAll()</code>, or the joined thread finishing, wakes it." },
-    "timed_waiting": { title: "TIMED_WAITING", body: "Same as WAITING, but with a deadline — <code>sleep(ms)</code>, <code>wait(timeout)</code>, or <code>join(timeout)</code>. Returns to RUNNABLE on its own once the timeout elapses, even if nothing else happens." }
+    "waiting": { title: "WAITING", body: "Waiting indefinitely for another thread to act — via <code>Object.wait()</code> with no timeout, <code>Thread.join()</code>, or <code>LockSupport.park()</code>. Wake-up causes depend on the operation. After Object.wait(), the thread must reacquire the monitor. Always recheck the condition." },
+    "timed_waiting": { title: "TIMED_WAITING", body: "Same as WAITING, but with a deadline — <code>sleep(ms)</code>, <code>wait(timeout)</code>, or <code>join(timeout)</code>. A timeout ends the wait. After Object.wait(timeout), the thread can be BLOCKED until it reacquires the monitor." }
   };
 
   function setState(state){
@@ -3203,16 +3286,8 @@ document.addEventListener("click",function(e){
   var log = document.getElementById("hmsimLog");
   var countEl = document.getElementById("hmsimCount");
   var playBtn = document.getElementById("hmsimPlay");
-  var steps = [
-    { idx:0, key:"bee", val:14, mode:"fill" },
-    { idx:3, key:"cat", val:1,  mode:"fill" },
-    { idx:6, key:"ant", val:23, mode:"fill" },
-    { idx:2, key:"dog", val:7,  mode:"fill" },
-    { idx:5, key:"fox", val:2,  mode:"fill" },
-    { idx:5, key:"owl", val:9,  mode:"collide" },
-    { idx:7, key:"cow", val:4,  mode:"fill" },
-    { idx:7, mode:"treeify" }
-  ];
+  var steps = [5, 69, 7, 71, 135, 199, 263, 327, 391, 455, 519];
+
   var timer = null, i = 0;
 
   function bucketEl(idx){ return buckets.querySelector('.soft-bucket[data-idx="' + idx + '"]'); }
@@ -3222,25 +3297,27 @@ document.addEventListener("click",function(e){
     row.className = "hmsim-log__row" + (cls ? " " + cls : "");
     row.innerHTML = html;
     log.appendChild(row);
+    log.scrollTop = log.scrollHeight;
   }
 
-  function applyStep(step){
-    var b = bucketEl(step.idx);
-    if(step.mode === "treeify"){
-      b.innerHTML = '<span class="soft-bucket__idx">' + step.idx + '</span><div class="soft-bucket__node is-tree">8+ nodes &rarr; tree</div>';
-      addLog("Bucket " + step.idx + " just crossed 8 chained entries in a table of ≥64 buckets → Java 8+ converts it to a red-black tree.", "is-tree");
-      return;
-    }
+  function applyStep(key){
+    var idx = key % 64;
+    var b = bucketEl(idx);
+    var size = b.querySelectorAll(".soft-bucket__node").length + 1;
     b.classList.remove("is-empty");
     b.classList.add("is-fresh");
     var node = document.createElement("div");
     node.className = "soft-bucket__node";
-    node.textContent = '"' + step.key + '" → ' + step.val;
+    node.textContent = key;
     b.appendChild(node);
-    if(step.mode === "collide"){
-      addLog('hash("' + step.key + '") &rarr; bucket ' + step.idx + ' &mdash; <strong>collision</strong>, chained onto the entry already there.', "is-collision");
+    var message = key + " % 64 = " + idx;
+    if(size === 9){
+      b.replaceChildren(b.firstElementChild, node);
+      node.classList.add("is-tree");
+      node.textContent = "Tree (9 keys)";
+      addLog(message + " — ninth entry in bucket " + idx + ". Convert to a tree.", "is-tree");
     } else {
-      addLog('hash("' + step.key + '") &rarr; bucket ' + step.idx + ' (was empty)', null);
+      addLog(message + (size === 1 ? " — empty bucket" : " — collision, chain length " + size), size > 1 ? "is-collision" : null);
     }
   }
 
@@ -3272,7 +3349,7 @@ document.addEventListener("click",function(e){
     if(timer){ clearInterval(timer); timer = null; }
     playBtn.classList.remove("is-playing");
     playBtn.querySelector("svg").innerHTML = playIcon;
-    playBtn.querySelector("span").textContent = (i >= steps.length) ? "Insert 8 keys, one by one" : "Resume";
+    playBtn.querySelector("span").textContent = (i >= steps.length) ? "Insert 11 keys" : "Resume";
   }
 
   playBtn.addEventListener("click", function(){
@@ -3331,7 +3408,7 @@ document.addEventListener("click",function(e){
 
   var steps = [
     function(){ eden[0]=true; renderEden(); flash([edenRegion]); addLog("new Request() &rarr; Eden", null); },
-    function(){ eden[1]=true; renderEden(); flash([edenRegion]); addLog("new byte[1024]() &rarr; Eden", null); },
+    function(){ eden[1]=true; renderEden(); flash([edenRegion]); addLog("new byte[1024] &rarr; Eden", null); },
     function(){ eden[2]=true; renderEden(); flash([edenRegion]); addLog("new StringBuilder() &rarr; Eden", null); },
     function(){ eden[3]=true; renderEden(); flash([edenRegion]); addLog("new Response() &rarr; Eden <strong>(4/4, full)</strong>", null); },
     function(){
@@ -3340,7 +3417,7 @@ document.addEventListener("click",function(e){
       addLog("Eden full &rarr; <strong>Minor GC #1</strong>: 3 objects collected, 1 survivor copied to S0 (age 1)", "is-minor");
     },
     function(){ eden[0]=true; renderEden(); flash([edenRegion]); addLog("new Order() &rarr; Eden", null); },
-    function(){ eden[1]=true; renderEden(); flash([edenRegion]); addLog("new byte[2048]() &rarr; Eden", null); },
+    function(){ eden[1]=true; renderEden(); flash([edenRegion]); addLog("new byte[2048] &rarr; Eden", null); },
     function(){ eden[2]=true; renderEden(); flash([edenRegion]); addLog("new Connection() &rarr; Eden", null); },
     function(){ eden[3]=true; renderEden(); flash([edenRegion]); addLog("new Response() &rarr; Eden <strong>(4/4, full)</strong>", null); },
     function(){
@@ -3351,7 +3428,7 @@ document.addEventListener("click",function(e){
     function(){
       survivor[0] = null; old[old.indexOf(false)] = true;
       renderSurvivor(); renderOld(); flash([survivorRegion,oldRegion]);
-      addLog("Object aged to 2 generations in Survivor &rarr; <strong>promoted to Old Gen</strong> (3/4)", "is-promo");
+      addLog("Object survived two young collections in Survivor &rarr; <strong>promoted to Old Gen</strong> (3/4)", "is-promo");
     },
     function(){
       old[old.indexOf(false)] = true;
@@ -3365,7 +3442,7 @@ document.addEventListener("click",function(e){
     },
     function(){
       flash([]);
-      addLog("Cycle complete &mdash; this is exactly why GC tuning focuses on Eden size: the fewer objects that survive long enough to reach Old Gen, the rarer these expensive stop-the-world Major GCs become.", null);
+      addLog("Cycle complete. Two old objects remain live. In a real service, inspect GC logs for allocation rate, promotion and pause duration before tuning.", null);
     }
   ];
 
