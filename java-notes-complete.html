@@ -250,6 +250,19 @@ tbody tr:hover{background:var(--surface-2);}
 .soft-arrow{flex:none;width:44px;height:24px;color:var(--muted);}
 .diagram-cap{font-size:.86rem;color:var(--muted);margin-top:.3rem;}
 
+/* Java Fundamentals: compile and run */
+.java-step{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2.5rem;margin:1rem 0}
+.java-step .soft-node{min-width:0;position:relative}
+.java-step .soft-node span{font-family:var(--font-body);font-size:.85rem;color:var(--ink-soft)}
+.java-step .soft-node b{font-family:var(--font-mono);color:var(--accent-ink)}
+.java-step .soft-node + .soft-node::before{content:"→";position:absolute;right:100%;width:2.5rem;top:50%;transform:translateY(-50%);font-size:1.35rem;color:var(--accent)}
+.java-step + p{margin-bottom:1.6rem}
+@media(max-width:760px){
+  .java-step{grid-template-columns:1fr;gap:2rem}
+  .java-step .soft-node + .soft-node::before{top:auto;bottom:100%;right:50%;height:2rem;line-height:2rem;transform:translateX(50%) rotate(90deg)}
+  .java-tools .soft-nest{padding:.85rem}
+}
+
 /* ---- thread lifecycle (clickable hub-and-spoke) ---- */
 .tlc-wrap{display:flex;flex-direction:column;gap:1rem;}
 .tlc-controls{display:flex;justify-content:flex-end;}
@@ -561,7 +574,7 @@ noscript .reveal{opacity:1;}
   <div class="chapter-hero reveal">
     <span class="eyebrow-chip"><span class="n">01</span> Foundations</span>
     <h2>Java Fundamentals</h2>
-    <p class="lede">Every JVM question in an interview traces back to one fact: Java ships <strong>bytecode</strong>, not machine code, and a virtual machine stands between your program and the metal. Everything else here — types, memory, equality — follows from that one design choice.</p>
+    <p class="lede">What happens between saving a Java file and seeing the result in your terminal? Follow a small program from source code to output, then explore how Java stores and uses values.</p>
     <div class="meta-row">
       <span class="chip chip--tint">9 min read</span>
       <span class="chip">Beginner-friendly</span>
@@ -569,31 +582,59 @@ noscript .reveal{opacity:1;}
   </div>
 
   <h3 class="sub reveal" id="how-java-actually-runs">How Java actually runs</h3>
-  <div class="panel diagram-panel reveal">
-    <div class="soft-flow">
-      <div class="soft-node"><b>Source</b><span>Main.java</span></div>
-      <svg class="soft-arrow" viewBox="0 0 44 24"><path d="M2 12h34m0 0-8-7m8 7-8 7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <div class="soft-node"><b>javac</b><span>compiler</span></div>
-      <svg class="soft-arrow" viewBox="0 0 44 24"><path d="M2 12h34m0 0-8-7m8 7-8 7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <div class="soft-node is-accent"><b>Bytecode</b><span>Main.class</span></div>
-      <svg class="soft-arrow" viewBox="0 0 44 24"><path d="M2 12h34m0 0-8-7m8 7-8 7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <div class="soft-node"><b>JVM</b><span>interpreter + JIT</span></div>
-      <svg class="soft-arrow" viewBox="0 0 44 24"><path d="M2 12h34m0 0-8-7m8 7-8 7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <div class="soft-node"><b>Native code</b><span>this CPU, this OS</span></div>
-    </div>
-    <p class="diagram-cap">"Write Once, Run Anywhere": the <code>.class</code> file in the middle is identical on every platform — only the JVM box changes shape per OS/CPU.</p>
+  <p>Save this program as <code>Main.java</code>. It prints the sum of two numbers. If you usually press Run in an IDE, try the two commands below in the folder where you saved the file.</p>
+  <div class="code-window reveal">
+    <div class="code-window__bar"><span class="d"></span><span class="d"></span><span class="d"></span><span class="fname">Main.java</span></div>
+    <pre><code>public class Main {
+    public static void main(String[] args) {
+        int a = 2;
+        int b = 3;
+        System.out.println(a + b);
+    }
+}</code></pre>
   </div>
 
   <div class="panel reveal">
+    <h4 class="eyebrow-chip"><span class="n">01</span> Compile</h4>
+    <div class="java-step">
+      <div class="soft-node"><b>Main.java</b><span>Source code you wrote</span></div>
+      <div class="soft-node is-accent"><b>javac Main.java</b><span>Check and translate the code</span></div>
+      <div class="soft-node"><b>Main.class</b><span>File containing bytecode</span></div>
+    </div>
+    <p><strong>What you’ll see</strong> — The terminal usually stays quiet. Look in the folder for <code>Main.class</code>. The compiler has translated your program into <strong>bytecode</strong>, instructions for the Java Virtual Machine (JVM). It hasn’t called <code>main</code> yet.</p>
+
+    <h4 class="eyebrow-chip"><span class="n">02</span> Run</h4>
+    <div class="java-step">
+      <div class="soft-node"><b>Main.class</b><span>File from step 1</span></div>
+      <div class="soft-node is-accent"><b>java Main</b><span>Start the JVM and call main</span></div>
+      <div class="soft-node"><b>5</b><span>Output in your terminal</span></div>
+    </div>
+    <p>The <code>java</code> launcher takes the class name <code>Main</code>, so leave off <code>.class</code>. The JVM loads and verifies the class, then starts your program at <code>main</code>. The addition produces <code>5</code> and <code>println</code> displays it.</p>
+  </div>
+
+  <details class="accordion reveal">
+    <summary><span class="accordion__chevron" aria-hidden="true">⌄</span>Try it — change b to 8, save, then run java Main again. What prints?</summary>
+    <div class="accordion__body">
+      <p><strong>Still 5.</strong> You changed the source file, but <code>java Main</code> still loads the old class file. Run <code>javac Main.java</code> again, then <code>java Main</code>. Now you’ll see <strong>10</strong>.</p>
+      <p>On Java 11 and newer, <code>java Main.java</code> also works for this example. This mode compiles the source in memory and runs it without updating the saved <code>Main.class</code>.</p>
+    </div>
+  </details>
+
+  <h4 class="sub-sm">How does the CPU execute bytecode?</h4>
+  <p>In a typical HotSpot JVM, an <strong>interpreter</strong> starts by reading bytecode instructions and carrying out their operations. If a method or loop runs often, the <strong>just-in-time (JIT) compiler</strong> can translate it into native instructions for the current CPU. Our short example can finish before the JIT ever compiles <code>main</code>.</p>
+  <p>This explains <strong>“write once, run anywhere.”</strong> You can copy this same <code>Main.class</code> from Windows to Linux. Each machine needs a compatible Java runtime that supports the class file version and runs on its operating system and CPU.</p>
+
+  <h4 class="sub-sm">Where do the JDK, JRE and JVM fit?</h4>
+  <div class="panel java-tools reveal">
     <div class="soft-nest">
       <div class="soft-nest__tag"><span class="sw"></span>JDK — Java Development Kit</div>
-      <p>Everything you need to write and ship Java: compiler, debugger, javadoc, jar tool —</p>
+      <p>Install a JDK to follow both steps. It includes the <code>javac</code> compiler, development tools and a runtime.</p>
       <div class="soft-nest">
         <div class="soft-nest__tag"><span class="sw"></span>JRE — Java Runtime Environment</div>
-        <p>Everything you need to run a Java app: core class libraries plus —</p>
+        <p>The runtime provides the JVM and the libraries your program uses, including <code>System.out</code>. With a modern JDK you don’t need a separate JRE installation.</p>
         <div class="soft-nest">
           <div class="soft-nest__tag"><span class="sw"></span>JVM — Java Virtual Machine</div>
-          <p>The engine that loads classes, verifies bytecode, JIT-compiles hot paths, and garbage-collects. The only piece that's platform-specific.</p>
+          <p>The execution engine loads classes, runs bytecode and manages memory, including garbage collection.</p>
         </div>
       </div>
     </div>
